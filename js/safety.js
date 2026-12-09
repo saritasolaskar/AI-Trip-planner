@@ -1,0 +1,8 @@
+/* safety.js: official emergency numbers, nearby services (OpenStreetMap), alerts and accessibility notes. */
+async function renderSafety(){const id=$('#sdest').value||(DEST[0]&&DEST[0].id);if(!id)return;
+$('#semerg').innerHTML=`<p class="small">${esc(t('loading'))}</p>`;$('#snearby').innerHTML='';alertsInto('#salerts',id);
+const em=await apiGet('/api/emergency?destination='+id);if(!em){$('#semerg').innerHTML=`<div class="demo">${esc(t('offline_banner'))}</div>`;return}
+$('#semerg').innerHTML=`<p class="small">${esc(t('tap_call'))}</p><div class="numgrid">${em.numbers.map(n=>`<div class="numcard"><a class="num" href="tel:${esc(n.number)}"><b>${esc(n.number)}</b></a><span>${esc(n.label)}</span><a class="small" href="${esc(safeUrl(n.source))}" target="_blank" rel="noopener">${esc(n.source_name)}</a></div>`).join('')}</div>`;
+const sec=(title,x)=>`<div class="panel"><h4>${esc(title)}</h4>${x.unavailable?`<p class="small">${esc(t('unavailable'))}: OpenStreetMap</p>`:x.items.length?x.items.slice(0,6).map(it=>`<p><b>${esc(it.name||t('unavailable'))}</b> <span class="small">${it.distance_km} ${esc(t('km_from_centre'))}</span>${it.opening_hours?`<br><span class="small">${esc(t('opening_hours'))}: ${esc(it.opening_hours)}</span>`:''}${accHtml(it)}${contactHtml(it)}</p>`).join(''):`<p class="small">${esc(t('unavailable'))}</p>`}</div>`;
+const nb=em.nearby;$('#snearby').innerHTML=nb?`<h3>${esc(t('nearby_services'))}</h3>${sec(t('hospitals'),nb.hospitals)}${sec(t('police_st'),nb.police)}${sec(t('pharm'),nb.pharmacies)}<p class="small">${esc(t('acc_note'))}</p>${srcLine('OpenStreetMap contributors',nb.hospitals.fetched_at,'https://www.openstreetmap.org/copyright')}`:''}
+HOOKS.safety=renderSafety;

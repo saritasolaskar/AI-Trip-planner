@@ -1,0 +1,32 @@
+{
+  "_note": "Editable ASSUMPTIONS for the budget estimate. These are NOT quotes, prices or data from a booking provider. Change them to match your own research.",
+  "currency": "INR",
+  "transport_per_km_per_person": {
+    "Road (own/shared car)": 6.0,
+    "Bus": 2.0,
+    "Train (sleeper to 3AC)": 1.8,
+    "Flight (economy)": 6.5
+  },
+  "local_transport_per_day_per_person": {
+    "Budget": 150,
+    "Mid-range": 350,
+    "Luxury": 900
+  },
+  "stay_per_room_per_night": {
+    "Budget": 1200,
+    "Mid-range": 3500,
+    "Luxury": 9000
+  },
+  "food_per_person_per_day": {
+    "Budget": 400,
+    "Mid-range": 900,
+    "Luxury": 2200
+  },
+  "sightseeing_per_person_per_day": {
+    "Budget": 100,
+    "Mid-range": 250,
+    "Luxury": 500
+  },
+  "other_share_of_total": 0.1,
+  "people_per_room": 2
+}

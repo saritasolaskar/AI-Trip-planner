@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TourismSense AI — Smart Tourism and Hospitality Platform</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<header>
+ <div class="logo" onclick="go('home')">🧭 Tourism <b>Sense</b> AI</div>
+ <button aria-label="Menu" class="btn alt sm" id="burger">☰ Menu</button>
+ <nav aria-label="Main"></nav>
+ <div class="hctl">
+  <select id="lang" aria-label="Language" onchange="setLang(this.value)"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+  <button class="btn alt sm" id="acct" onclick="openAccount()"></button>
+ </div>
+</header>
+<main>
+<div class="demo" id="offline" hidden></div>
+
+<section class="pg" id="p-home">
+ <div class="hero">
+  <h1 data-i18n="hero_title">Travel Smarter. Explore Better.</h1>
+  <p data-i18n="hero_sub"></p>
+  <div class="sb"><input aria-label="Search destinations" id="hq" onkeydown="if(event.key=='Enter')heroSearch()" data-i18n-ph="hero_ph"><button class="btn" onclick="heroSearch()" style="background:#fff;color:var(--navy)" data-i18n="search">Search</button></div>
+  <button class="btn" onclick="go('planner')" data-i18n="plan_my_trip">Plan My Trip</button>
+  <button class="btn alt" onclick="go('explore')" data-i18n="explore_dest">Explore Destinations</button>
+ </div>
+ <h2 data-i18n="popular">Popular destinations</h2>
+ <div class="grid" id="popular"></div>
+ <h2 style="margin-top:2rem" data-i18n="weather_now">Weather right now</h2>
+ <div class="stats" id="wxnow"></div>
+ <p class="src">Open-Meteo · open-meteo.com</p>
+ <h2 data-i18n="how_help">Problems we help solve</h2>
+ <div class="two">
+  <div class="panel">🚦 <b data-i18n="p1t"></b><br><span data-i18n="p1d"></span></div>
+  <div class="panel">💸 <b data-i18n="p2t"></b><br><span data-i18n="p2d"></span></div>
+  <div class="panel">🏥 <b data-i18n="p3t"></b><br><span data-i18n="p3d"></span></div>
+  <div class="panel">♿ <b data-i18n="p4t"></b><br><span data-i18n="p4d"></span></div>
+ </div>
+ <h2 style="margin-top:1.5rem" data-i18n="data_sources">Where the data comes from</h2>
+ <div class="panel"><ul class="facts">
+  <li><b>Weather:</b> <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (live)</li>
+  <li><b>Places, hotels, hospitals, accessibility:</b> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> via the Overpass API</li>
+  <li><b>Descriptions and images:</b> <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> / Wikimedia Commons</li>
+  <li><b>Routes:</b> OSRM on OpenStreetMap data</li>
+  <li><b>Crowd history and AI models:</b> Kaggle tourism dataset (anonymised destination profiles) · estimates are labelled as estimates</li>
+  <li><b>Emergency numbers:</b> Ministry of Tourism, india.gov.in and state government pages (each number links to its source)</li>
+ </ul></div>
+</section>
+
+<section class="pg" id="p-explore">
+ <h2 data-i18n="explore_title">Explore destinations</h2>
+ <div class="demo" id="xnote"></div>
+ <div class="row">
+  <div><label for="xm" data-i18n="month">Month</label><select id="xm" onchange="loadCrowd()"></select></div>
+  <div><label for="q" data-i18n="search">Search</label><input id="q" oninput="renderExplore()" data-i18n-ph="explore_ph"></div>
+  <div><label for="cat" data-i18n="category">Category</label><select id="cat" onchange="renderExplore()"></select></div>
+  <div><label for="srt" data-i18n="sort">Sort</label><select id="srt" onchange="renderExplore()"><option value="n" data-i18n="sort_name">Name</option><option value="c" data-i18n="sort_crowd">Crowd</option></select></div>
+ </div>
+ <div class="grid" id="dgrid"></div>
+</section>
+
+<section class="pg" id="p-planner">
+ <h2 data-i18n="planner_title">Smart trip planner</h2>
+ <div class="demo" data-i18n="plan_estimate_only"></div>
+ <form class="panel" id="pform" onsubmit="submitPlan(event)">
+  <div class="row">
+   <div><label for="pstart" data-i18n="start_place">Starting place</label><input id="pstart" value="Pune" maxlength="80" autocomplete="off"></div>
+   <div><label for="pdest" data-i18n="destination">Destination</label><select id="pdest"></select></div>
+   <div><label for="pdate" data-i18n="start_date">Start date</label><input id="pdate" type="date" required></div>
+   <div><label for="pdays" data-i18n="days">Days</label><input id="pdays" type="number" min="1" max="10" value="3"></div>
+  </div>
+  <div class="row">
+   <div><label for="ptr" data-i18n="travellers">Travellers</label><input id="ptr" type="number" min="1" max="12" value="2"></div>
+   <div><label for="pbud" data-i18n="budget_total">Total budget (₹)</label><input id="pbud" type="number" min="1000" step="500" placeholder="20000"></div>
+   <div><label for="pstyle" data-i18n="style">Travel style</label><select id="pstyle"></select></div>
+   <div><label for="pmode" data-i18n="travel_type">Travel type</label><select id="pmode"><option>Road (own/shared car)</option><option>Bus</option><option>Train (sleeper to 3AC)</option><option>Flight (economy)</option></select></div>
+  </div>
+  <fieldset style="border:1px solid var(--line);border-radius:10px"><legend data-i18n="interests">Interests</legend><div id="pint"></div></fieldset>
+  <p><button class="btn" type="submit" data-i18n="generate">Create my plan</button> <button class="btn alt" type="button" onclick="resetPlan()" data-i18n="reset">Reset</button></p>
+ </form>
+ <div id="pout"></div>
+</section>
+
+<section class="pg" id="p-hotels">
+ <h2 data-i18n="hotels_title">Hospitality finder</h2>
+ <div class="demo" id="hnote"></div>
+ <div class="row">
+  <div><label for="hd" data-i18n="destination">Destination</label><select id="hd" onchange="loadHotels()"></select></div>
+  <div><label for="hq2" data-i18n="hotel_search">Search by name</label><input id="hq2" oninput="renderHotels()"></div>
+  <div><label for="htype" data-i18n="hotel_type">Type</label><select id="htype" onchange="renderHotels()"></select></div>
+  <div><label for="hstars" data-i18n="hotel_stars">Stars</label><select id="hstars" onchange="renderHotels()"><option value="0" data-i18n="any">Any</option><option value="3">3+</option><option value="4">4+</option><option value="5">5</option></select></div>
+  <div><label for="hs" data-i18n="sort">Sort</label><select id="hs" onchange="renderHotels()"><option value="d" data-i18n="nearest">Nearest</option><option value="n" data-i18n="sort_name">Name</option><option value="s" data-i18n="hotel_stars">Stars</option></select></div>
+ </div>
+ <div class="grid" id="hlist"></div>
+</section>
+
+<section class="pg" id="p-map">
+ <h2 data-i18n="map_title">Map and nearby services</h2>
+ <div class="row">
+  <div><label for="mdest" data-i18n="destination">Destination</label><select id="mdest" onchange="initMap()"></select></div>
+  <div><label for="mfrom" data-i18n="map_from">Route from</label><input id="mfrom" placeholder="Pune" onkeydown="if(event.key=='Enter')showRoute()"></div>
+  <button class="btn" onclick="showRoute()" data-i18n="show_route">Show route</button>
+ </div>
+ <div class="chips" id="mchips"></div>
+ <div id="mroute"></div>
+ <div id="map"></div>
+ <div id="mlist"></div>
+</section>
+
+<section class="pg" id="p-insights">
+ <h2 data-i18n="insights_title">Weather, crowd and model insights</h2>
+ <div class="row">
+  <div><label for="id" data-i18n="destination">Destination</label><select id="id" onchange="renderInsights()"></select></div>
+  <div><label for="im" data-i18n="month">Month</label><select id="im" onchange="renderInsights()"></select></div>
+ </div>
+ <h3 data-i18n="insights_weather">Weather</h3><div id="iweather"></div>
+ <h3 data-i18n="insights_crowd">Crowd</h3><div id="icrowd"></div>
+ <h3>AI model check</h3><div id="imodel"></div>
+</section>
+
+<section class="pg" id="p-assistant">
+ <h2 data-i18n="assistant_title">AI travel assistant</h2>
+ <div class="demo" id="cnote"></div>
+ <div class="panel">
+  <div aria-live="polite" id="chat"></div>
+  <div class="chips" id="sug"></div>
+  <form class="row" style="margin:0" onsubmit="sendChat(event,'#cin')"><input aria-label="Your question" id="cin" maxlength="1500" data-i18n-ph="chat_ph" autocomplete="off"><button class="btn" type="submit" data-i18n="send">Send</button><button class="btn alt" type="button" onclick="clearChat()" data-i18n="clear_chat">Clear chat</button></form>
+ </div>
+</section>
+
+<section class="pg" id="p-dash">
+ <h2 data-i18n="dash_title">Tourism management dashboard</h2>
+ <div class="demo" id="dstatus"></div>
+ <div class="row">
+  <div><label for="dd" data-i18n="destination">Destination</label><select id="dd" onchange="renderDash()"></select></div>
+  <div><label for="dr">Date range</label><select id="dr" onchange="renderDash()"><option value="12">Last 12 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>
+  <button class="btn" onclick="exportCSV()">Export CSV report</button>
+ </div>
+ <div class="stats" id="dstats"></div>
+ <div class="two"><div class="panel"><canvas id="c1"></canvas></div><div class="panel"><canvas id="c2"></canvas></div><div class="panel"><canvas id="c3"></canvas></div><div class="panel"><canvas id="c4"></canvas></div></div>
+ <div class="two">
+  <div class="panel" style="grid-column:1/-1"><h3>Explainable AI: why these numbers?</h3><div id="xai"></div></div>
+  <div class="panel" style="grid-column:1/-1"><h3>Recommendations</h3><ul id="recs" class="facts"></ul></div>
+ </div>
+</section>
+
+<section class="pg" id="p-forecast">
+ <h2 data-i18n="fc_title">Tourism demand forecast</h2>
+ <div class="demo" id="fnote"></div>
+ <div class="row">
+  <div><label for="fd" data-i18n="destination">Destination</label><select id="fd" onchange="renderForecast()"></select></div>
+  <div><label for="fh">Forecast period</label><select id="fh" onchange="renderForecast()"><option value="6">Next 6 months</option><option selected value="12">Next 12 months</option><option value="24">Next 24 months</option></select></div>
+ </div>
+ <div class="stats" id="fstats"></div>
+ <div class="panel" style="margin-top:14px"><div id="fchartbox" style="position:relative;height:320px"><canvas id="fchart" aria-label="Forecast chart" role="img"></canvas></div></div>
+ <div class="panel" style="margin-top:14px"><h3>Month by month</h3><div class="wrap-x" id="ftable"></div></div>
+ <div class="panel" id="facc" style="margin-top:14px"></div>
+</section>
+
+<section class="pg" id="p-safety">
+ <h2 data-i18n="safety_title">Safety and emergency information</h2>
+ <div class="row"><div><label for="sdest" data-i18n="destination">Destination</label><select id="sdest" onchange="renderSafety()"></select></div></div>
+ <h3 data-i18n="emergency_numbers">Official emergency numbers (India)</h3><div id="semerg"></div>
+ <h3 data-i18n="alerts_title">Travel alerts</h3><div id="salerts"></div>
+ <div id="snearby"></div>
+</section>
+
+<section class="pg" id="p-saved">
+ <h2 data-i18n="saved_title">Saved trips and favourites</h2>
+ <div id="sout"></div>
+</section>
+</main>
+<footer>TourismSense AI — college project · Data: Open-Meteo, OpenStreetMap contributors, Wikipedia / Wikimedia Commons, OSRM, Kaggle tourism dataset (anonymised profiles). Estimates are always labelled as estimates.</footer>
+<button class="fab" id="fab" onclick="toggleDrawer()" aria-label="AI assistant" title="AI assistant">💬</button>
+<aside class="drawer" id="drawer" hidden aria-label="AI assistant">
+ <div class="dhead"><b data-i18n="ai_assistant">AI assistant</b><button class="btn alt sm" onclick="toggleDrawer()" data-i18n="close">Close</button></div>
+ <div class="demo" id="dnote"></div>
+ <div id="dmsgs" aria-live="polite"></div>
+ <form class="cform" onsubmit="sendChat(event,'#din')"><input id="din" maxlength="1500" data-i18n-ph="chat_ph" autocomplete="off"><button class="btn" type="submit" data-i18n="send">Send</button></form>
+</aside>
+<dialog id="dlg"></dialog>
+<div id="toasts"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/account.js"></script>
+<script src="js/destinations.js"></script>
+<script src="js/hospitality.js"></script>
+<script src="js/map.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/safety.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

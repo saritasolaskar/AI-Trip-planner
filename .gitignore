@@ -1,0 +1,8 @@
+# secrets and local data: never commit or share these
+.env
+data/.secret_key
+data/cache.sqlite
+data/tourismsense.db
+venv/
+__pycache__/
+*.pyc

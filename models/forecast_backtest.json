@@ -1,0 +1,39 @@
+{
+  "data_ends": "2025-12",
+  "steps": 36,
+  "by_year_ahead": {
+    "1": {
+      "mape": 0.0975,
+      "mape_baseline": 0.1061,
+      "bias": 0.0078,
+      "q80": 0.1518,
+      "q80_total": 0.0421,
+      "mape_total": 0.0269,
+      "risk_accuracy": 0.325,
+      "high_recall": 0.9474,
+      "n": 360
+    },
+    "2": {
+      "mape": 0.1069,
+      "mape_baseline": 0.1039,
+      "bias": 0.0085,
+      "q80": 0.1749,
+      "q80_total": 0.0361,
+      "mape_total": 0.0225,
+      "risk_accuracy": 0.3042,
+      "high_recall": 0.8837,
+      "n": 240
+    },
+    "3": {
+      "mape": 0.1094,
+      "mape_baseline": 0.1177,
+      "bias": -0.0225,
+      "q80": 0.1708,
+      "q80_total": 0.0691,
+      "mape_total": 0.0424,
+      "risk_accuracy": 0.3,
+      "high_recall": 0.9091,
+      "n": 120
+    }
+  }
+}

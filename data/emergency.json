@@ -1,0 +1,100 @@
+{
+  "_note": "Official Indian emergency and tourist helpline numbers. Every entry names the official page that lists it.",
+  "numbers": [
+    {
+      "number": "112",
+      "label": "National emergency number (police, fire, ambulance)",
+      "category": "emergency",
+      "source": "https://india.gov.in/directory/helpline",
+      "source_name": "india.gov.in (ERSS)"
+    },
+    {
+      "number": "100",
+      "label": "Police",
+      "category": "police",
+      "source": "https://www.incredibleindia.gov.in/en/emergency",
+      "source_name": "Incredible India (Ministry of Tourism)"
+    },
+    {
+      "number": "101",
+      "label": "Fire",
+      "category": "fire",
+      "source": "https://www.incredibleindia.gov.in/en/emergency",
+      "source_name": "Incredible India (Ministry of Tourism)"
+    },
+    {
+      "number": "102",
+      "label": "Ambulance (National Ambulance Service)",
+      "category": "medical",
+      "source": "https://india.gov.in/directory/helpline",
+      "source_name": "india.gov.in"
+    },
+    {
+      "number": "108",
+      "label": "Emergency ambulance (state-run in most states)",
+      "category": "medical",
+      "source": "https://www.goa.gov.in",
+      "source_name": "Government of Goa; Maharashtra Police"
+    },
+    {
+      "number": "1363",
+      "label": "Tourist helpline, 24x7, many languages (also 1800-11-1363)",
+      "category": "tourist",
+      "source": "https://tourism.gov.in/sites/default/files/2024-04/MOT%20India%20Map_Digital.pdf",
+      "source_name": "Ministry of Tourism"
+    },
+    {
+      "number": "1091",
+      "label": "Women in distress",
+      "category": "women",
+      "source": "https://www.incredibleindia.gov.in/en/emergency",
+      "source_name": "Incredible India (Ministry of Tourism)"
+    },
+    {
+      "number": "1098",
+      "label": "Childline (children in need)",
+      "category": "child",
+      "source": "https://www.goa.gov.in",
+      "source_name": "Government of Goa; Maharashtra Police"
+    },
+    {
+      "number": "1073",
+      "label": "Road accident emergency",
+      "category": "road",
+      "source": "https://www.incredibleindia.gov.in/en/emergency",
+      "source_name": "Incredible India (Ministry of Tourism)"
+    },
+    {
+      "number": "1033",
+      "label": "National highway accident and breakdown help",
+      "category": "road",
+      "source": "https://igcsn.mahapolice.gov.in/assets/event/emergency.pdf",
+      "source_name": "Maharashtra Police"
+    },
+    {
+      "number": "1930",
+      "label": "Cyber-crime and online fraud helpline",
+      "category": "cyber",
+      "source": "https://cybercrime.gov.in",
+      "source_name": "National Cyber Crime Reporting Portal"
+    }
+  ],
+  "official_links": [
+    {
+      "label": "Weather warnings (India Meteorological Department)",
+      "url": "https://mausam.imd.gov.in"
+    },
+    {
+      "label": "Incredible India: emergency numbers",
+      "url": "https://www.incredibleindia.gov.in/en/emergency"
+    },
+    {
+      "label": "Indian Railways (IRCTC): train tickets",
+      "url": "https://www.irctc.co.in"
+    },
+    {
+      "label": "Highway and road updates (NHAI)",
+      "url": "https://nhai.gov.in"
+    }
+  ]
+}

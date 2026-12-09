@@ -1,0 +1,162 @@
+{
+  "test_years": "2023-2025",
+  "groups": {
+    "Destination & capacity": [
+      "destination_encoded",
+      "type_encoded",
+      "available_hotel_rooms",
+      "accommodation_capacity",
+      "transport_capacity",
+      "public_transport_capacity",
+      "total_infrastructure_capacity",
+      "waste_management_capacity",
+      "water_supply_capacity",
+      "healthcare_capacity"
+    ],
+    "Same month last year": [
+      "tourist_arrivals_lag_12"
+    ],
+    "Recent months": [
+      "tourist_arrivals_lag_1",
+      "tourist_arrivals_lag_2",
+      "tourist_arrivals_lag_3",
+      "tourist_arrivals_rolling_mean_3"
+    ],
+    "Month & season": [
+      "month",
+      "season_encoded",
+      "is_holiday_month"
+    ],
+    "Events & festivals": [
+      "major_event_count",
+      "major_festival_flag",
+      "event_impact_score"
+    ],
+    "Long-term trend (year)": [
+      "year"
+    ]
+  },
+  "demand": {
+    "score_name": "R2",
+    "baseline_score": 0.9507,
+    "permutation": {
+      "Destination & capacity": {
+        "drop": 0.7373,
+        "std": 0.0534,
+        "share": 0.7618
+      },
+      "Same month last year": {
+        "drop": 0.0668,
+        "std": 0.0055,
+        "share": 0.069
+      },
+      "Recent months": {
+        "drop": 0.1174,
+        "std": 0.0077,
+        "share": 0.1213
+      },
+      "Month & season": {
+        "drop": 0.005,
+        "std": 0.001,
+        "share": 0.0052
+      },
+      "Events & festivals": {
+        "drop": 0.0413,
+        "std": 0.0058,
+        "share": 0.0427
+      },
+      "Long-term trend (year)": {
+        "drop": 0.0,
+        "std": 0.0,
+        "share": 0.0
+      }
+    },
+    "builtin_share": {
+      "Destination & capacity": 0.6013,
+      "Same month last year": 0.0503,
+      "Recent months": 0.307,
+      "Month & season": 0.0089,
+      "Events & festivals": 0.0266,
+      "Long-term trend (year)": 0.0059
+    }
+  },
+  "risk": {
+    "score_name": "macro-F1",
+    "baseline_score": 0.3076,
+    "permutation": {
+      "Destination & capacity": {
+        "drop": 0.0081,
+        "std": 0.009,
+        "share": 0.0586
+      },
+      "Same month last year": {
+        "drop": 0.068,
+        "std": 0.0173,
+        "share": 0.4941
+      },
+      "Recent months": {
+        "drop": -0.0011,
+        "std": 0.0115,
+        "share": 0.0
+      },
+      "Month & season": {
+        "drop": 0.02,
+        "std": 0.0135,
+        "share": 0.1454
+      },
+      "Events & festivals": {
+        "drop": 0.0416,
+        "std": 0.014,
+        "share": 0.3019
+      },
+      "Long-term trend (year)": {
+        "drop": 0.0,
+        "std": 0.0,
+        "share": 0.0
+      }
+    },
+    "builtin_share": {
+      "Destination & capacity": null,
+      "Same month last year": null,
+      "Recent months": null,
+      "Month & season": null,
+      "Events & festivals": null,
+      "Long-term trend (year)": null
+    }
+  },
+  "readiness": {
+    "intercept": 0.0008,
+    "indicators": [
+      {
+        "feature": "emergency_service_score",
+        "name": "Emergency services",
+        "weight": 0.1666
+      },
+      {
+        "feature": "cleanliness_score",
+        "name": "Cleanliness",
+        "weight": 0.1667
+      },
+      {
+        "feature": "sustainability_score",
+        "name": "Sustainability",
+        "weight": 0.1666
+      },
+      {
+        "feature": "transport_reliability_score",
+        "name": "Transport reliability",
+        "weight": 0.1667
+      },
+      {
+        "feature": "road_accessibility_score",
+        "name": "Road access",
+        "weight": 0.1667
+      },
+      {
+        "feature": "water_availability_index",
+        "name": "Water availability",
+        "weight": 0.1666
+      }
+    ]
+  }
+}

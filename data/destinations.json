@@ -1,0 +1,191 @@
+{
+  "_note": "Curated list. Descriptions, images and place details are fetched live from Wikipedia and OpenStreetMap, never typed here. Coordinates are checked against Wikipedia by check_apis.py. dataset_profile links a destination to the closest anonymised profile of the Kaggle dataset (used ONLY for crowd estimates). To add a destination, add an entry here.",
+  "destinations": [
+    {
+      "id": "mahabaleshwar",
+      "name": "Mahabaleshwar",
+      "state": "Maharashtra",
+      "lat": 17.9237,
+      "lon": 73.6586,
+      "radius_m": 10000,
+      "categories": [
+        "nature",
+        "relaxation"
+      ],
+      "wiki_title": "Mahabaleshwar",
+      "coord_check_title": "Mahabaleshwar",
+      "dataset_profile": "Plateau Sanctuary",
+      "aliases": [
+        "mahabaleshwar",
+        "mahableshwar",
+        "panchgani",
+        "महाबलेश्वर",
+        "महाबळेश्वर",
+        "पंचगनी",
+        "पाचगणी"
+      ]
+    },
+    {
+      "id": "lonavala",
+      "name": "Lonavala",
+      "state": "Maharashtra",
+      "lat": 18.7546,
+      "lon": 73.4062,
+      "radius_m": 10000,
+      "categories": [
+        "nature",
+        "adventure"
+      ],
+      "wiki_title": "Lonavala",
+      "coord_check_title": "Lonavala",
+      "dataset_profile": "Forest Retreat",
+      "aliases": [
+        "lonavala",
+        "lonavla",
+        "khandala",
+        "लोनावला",
+        "लोणावळा",
+        "खंडाला"
+      ]
+    },
+    {
+      "id": "pune",
+      "name": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.5204,
+      "lon": 73.8567,
+      "radius_m": 10000,
+      "categories": [
+        "heritage",
+        "food"
+      ],
+      "wiki_title": "Pune",
+      "coord_check_title": "Pune",
+      "dataset_profile": "Lakefront Metro",
+      "aliases": [
+        "pune",
+        "poona",
+        "पुणे",
+        "पुण्या",
+        "पूना"
+      ]
+    },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 18.922,
+      "lon": 72.8347,
+      "radius_m": 12000,
+      "categories": [
+        "heritage",
+        "food"
+      ],
+      "wiki_title": "Mumbai",
+      "coord_check_title": "Mumbai",
+      "dataset_profile": "Urban Heights",
+      "aliases": [
+        "mumbai",
+        "bombay",
+        "मुंबई",
+        "बॉम्बे"
+      ]
+    },
+    {
+      "id": "goa",
+      "name": "Goa",
+      "state": "Goa",
+      "lat": 15.4909,
+      "lon": 73.8278,
+      "radius_m": 15000,
+      "categories": [
+        "relaxation",
+        "food",
+        "adventure"
+      ],
+      "wiki_title": "Goa",
+      "coord_check_title": "Panaji",
+      "dataset_profile": "Coastal Arc",
+      "aliases": [
+        "goa",
+        "panaji",
+        "panjim",
+        "calangute",
+        "baga",
+        "गोवा",
+        "गोआ",
+        "गोव्या",
+        "पणजी"
+      ]
+    },
+    {
+      "id": "jaipur",
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "lat": 26.9124,
+      "lon": 75.7873,
+      "radius_m": 10000,
+      "categories": [
+        "heritage",
+        "food"
+      ],
+      "wiki_title": "Jaipur",
+      "coord_check_title": "Jaipur",
+      "dataset_profile": "Heritage Valley",
+      "aliases": [
+        "jaipur",
+        "pink city",
+        "जयपुर",
+        "जयपूर"
+      ]
+    },
+    {
+      "id": "manali",
+      "name": "Manali",
+      "state": "Himachal Pradesh",
+      "lat": 32.2396,
+      "lon": 77.1887,
+      "radius_m": 12000,
+      "categories": [
+        "adventure",
+        "nature"
+      ],
+      "wiki_title": "Manali, Himachal Pradesh",
+      "coord_check_title": "Manali, Himachal Pradesh",
+      "dataset_profile": "Mountain District",
+      "aliases": [
+        "manali",
+        "solang",
+        "rohtang",
+        "मनाली"
+      ]
+    },
+    {
+      "id": "kerala",
+      "name": "Kerala (Alleppey backwaters)",
+      "state": "Kerala",
+      "lat": 9.4981,
+      "lon": 76.3388,
+      "radius_m": 15000,
+      "categories": [
+        "nature",
+        "relaxation",
+        "food"
+      ],
+      "wiki_title": "Alappuzha",
+      "coord_check_title": "Alappuzha",
+      "dataset_profile": "River Delta",
+      "aliases": [
+        "kerala",
+        "alleppey",
+        "alappuzha",
+        "backwaters",
+        "केरल",
+        "केरळ",
+        "अलेप्पी",
+        "आलप्पुझा",
+        "अलप्पुझा"
+      ]
+    }
+  ]
+}

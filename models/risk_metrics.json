@@ -1,0 +1,166 @@
+{
+  "selected_model": "Hist gradient boosting",
+  "validation_years": [
+    2020,
+    2021,
+    2022
+  ],
+  "comparison": [
+    {
+      "model": "Logistic regression",
+      "macro_f1": 0.466,
+      "high_precision": 0.128,
+      "high_recall": 0.429,
+      "high_f1": 0.197,
+      "accuracy": 0.547,
+      "log_loss": 0.903
+    },
+    {
+      "model": "Random forest",
+      "macro_f1": 0.587,
+      "high_precision": 0.429,
+      "high_recall": 0.171,
+      "high_f1": 0.245,
+      "accuracy": 0.756,
+      "log_loss": 0.666
+    },
+    {
+      "model": "Extra trees",
+      "macro_f1": 0.602,
+      "high_precision": 0.333,
+      "high_recall": 0.257,
+      "high_f1": 0.29,
+      "accuracy": 0.739,
+      "log_loss": 0.712
+    },
+    {
+      "model": "Gradient boosting",
+      "macro_f1": 0.564,
+      "high_precision": 0.3,
+      "high_recall": 0.171,
+      "high_f1": 0.218,
+      "accuracy": 0.728,
+      "log_loss": 0.819
+    },
+    {
+      "model": "Hist gradient boosting",
+      "macro_f1": 0.603,
+      "high_precision": 0.35,
+      "high_recall": 0.2,
+      "high_f1": 0.255,
+      "accuracy": 0.753,
+      "log_loss": 0.83
+    }
+  ],
+  "temperature": 1.96,
+  "high_threshold": 0.1,
+  "typical_weather_inputs": {
+    "macro_f1_with": 0.584,
+    "macro_f1_without": 0.603,
+    "used": false
+  },
+  "test_years": "2023-2025",
+  "n_test": 360,
+  "majority_class_accuracy": 0.428,
+  "plain_argmax": {
+    "accuracy": 0.6694,
+    "macro_f1": 0.601,
+    "per_class": {
+      "High": {
+        "precision": 0.388,
+        "recall": 0.333,
+        "f1": 0.358,
+        "support": 57
+      },
+      "Low": {
+        "precision": 0.777,
+        "recall": 0.792,
+        "f1": 0.785,
+        "support": 154
+      },
+      "Medium": {
+        "precision": 0.649,
+        "recall": 0.671,
+        "f1": 0.66,
+        "support": 149
+      }
+    },
+    "confusion_matrix": [
+      [
+        19,
+        8,
+        30
+      ],
+      [
+        8,
+        122,
+        24
+      ],
+      [
+        22,
+        27,
+        100
+      ]
+    ],
+    "labels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  "with_threshold": {
+    "accuracy": 0.3139,
+    "macro_f1": 0.3076,
+    "per_class": {
+      "High": {
+        "precision": 0.19,
+        "recall": 0.947,
+        "f1": 0.317,
+        "support": 57
+      },
+      "Low": {
+        "precision": 0.788,
+        "recall": 0.266,
+        "f1": 0.398,
+        "support": 154
+      },
+      "Medium": {
+        "precision": 0.75,
+        "recall": 0.121,
+        "f1": 0.208,
+        "support": 149
+      }
+    },
+    "confusion_matrix": [
+      [
+        54,
+        1,
+        2
+      ],
+      [
+        109,
+        41,
+        4
+      ],
+      [
+        121,
+        10,
+        18
+      ]
+    ],
+    "labels": [
+      "High",
+      "Low",
+      "Medium"
+    ]
+  },
+  "calibration": {
+    "log_loss_raw": 0.798,
+    "log_loss_calibrated": 0.761,
+    "brier_raw": 0.458,
+    "brier_calibrated": 0.445,
+    "ece_raw": 0.109,
+    "ece_calibrated": 0.048
+  },
+  "note": "Probabilities are temperature-scaled on out-of-fold validation data. The High threshold trades some precision for recall. Confidence values are only as good as the ECE above shows."
+}

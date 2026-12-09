@@ -1,0 +1,10 @@
+{
+  "model": "Hist gradient boosting",
+  "temperature": 1.96,
+  "high_threshold": 0.1,
+  "classes": [
+    "High",
+    "Low",
+    "Medium"
+  ]
+}

@@ -1,0 +1,6 @@
+model,macro_f1,high_precision,high_recall,high_f1,accuracy,log_loss
+Hist gradient boosting,0.603,0.35,0.2,0.255,0.753,0.83
+Extra trees,0.602,0.333,0.257,0.29,0.739,0.712
+Random forest,0.587,0.429,0.171,0.245,0.756,0.666
+Gradient boosting,0.564,0.3,0.171,0.218,0.728,0.819
+Logistic regression,0.466,0.128,0.429,0.197,0.547,0.903
