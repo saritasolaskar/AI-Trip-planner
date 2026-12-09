@@ -449,7 +449,6 @@ function forecastError(message) {
     `;
 
     $('#ftable').innerHTML = '';
-
     $('#facc').innerHTML = '';
 
     $('#fchartbox').innerHTML = `
@@ -470,7 +469,9 @@ async function renderForecast() {
     const sel = $('#fd')?.value || 'all';
     const n = Number($('#fh')?.value) || 12;
 
-    $('#fnote').textContent = 'Preparing your tourism forecast...';
+    // Removed the forecast explanation section.
+    $('#fnote').textContent = '';
+
     $('#fstats').innerHTML = '';
     $('#ftable').innerHTML = '';
     $('#facc').innerHTML = 'Checking model reliability...';
@@ -480,13 +481,6 @@ async function renderForecast() {
     $('#fchartbox').innerHTML = `
         <canvas id="fchart" aria-label="Tourism visitor forecast" role="img"></canvas>
     `;
-
-    /*
-      IMPORTANT FIX:
-      Use call() instead of apiGet().
-      apiGet() returns null for every non-200 response and hides
-      the actual error returned by Flask.
-    */
 
     let response;
 
@@ -544,36 +538,7 @@ async function renderForecast() {
         return;
     }
 
-    /* ---------------------------------
-       FORECAST EXPLANATION
-    --------------------------------- */
-
-    $('#fnote').innerHTML = `
-        <b>How to understand this forecast</b>
-
-        <p>
-            The model uses historical tourism data to estimate future visitor numbers.
-            These are predictions, not live visitor counts.
-        </p>
-
-        <p>
-            Historical dataset available until:
-            <b>${esc(r.data_ends || 'Not specified')}</b>
-        </p>
-
-        <p>
-            Dataset profile:
-            <b>${esc(r.dataset_destination || 'Mapped tourism profiles')}</b>
-        </p>
-
-        <p>
-            Future visitor numbers may change because of festivals, weather,
-            holidays, local events and other factors.
-        </p>
-
-        ${r.note ? `<p>${esc(r.note)}</p>` : ''}
-    `;
-
+    // Forecast explanation removed. The forecast data is still displayed below.
 
     /* ---------------------------------
        FORECAST SUMMARY CARDS
