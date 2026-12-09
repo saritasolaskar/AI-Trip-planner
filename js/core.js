@@ -1,10 +1,10 @@
+
 /* core.js: helpers, API calls, navigation and the saved-items store (account-aware). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const RISKC={High:'#dc2626',Medium:'#f59e0b',Low:'#16a34a'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* Safe mini-markdown for assistant replies: everything is escaped first, then **bold**, "- " lists and paragraphs. */
 function md(s){const out=[];let list=false;
 esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').forEach(l=>{const m=l.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
 if(m){if(!list){out.push('<ul>');list=true}out.push('<li>'+m[1]+'</li>')}else{if(list){out.push('</ul>');list=false}out.push(l.trim()?'<p>'+l+'</p>':'')}});
@@ -31,14 +31,14 @@ function toast(m){const e=document.createElement('div');e.className='toast';e.se
 function modal(html){$('#dlg').innerHTML=html+`<p><button class="btn alt" onclick="dlg.close()">${esc(t('close'))}</button></p>`;$('#dlg').showModal()}
 
 /* ---------- Navigation ---------- */
-const PAGES=[['home','nav_home'],['explore','nav_explore'],['planner','nav_planner'],['hotels','nav_hotels'],['map','nav_map'],['insights','nav_insights'],['assistant','nav_assistant'],['dash','nav_dashboard'],['forecast','nav_forecast'],['safety','nav_safety'],['saved','nav_saved']];
+const PAGES=[['home','nav_home'],['explore','nav_explore'],['planner','nav_planner'],['hotels','nav_hotels'],['map','nav_map'],['insights','nav_insights'],['dash','nav_dashboard'],['forecast','nav_forecast'],['safety','nav_safety'],['saved','nav_saved']];
 const HOOKS={};let curPage='home';
 function buildNav(){$('nav').innerHTML=PAGES.map(p=>`<button data-p="${p[0]}" onclick="go('${p[0]}')">${esc(t(p[1]))}</button>`).join('');$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==curPage))}
 function go(p){curPage=p;$$('.pg').forEach(e=>e.classList.toggle('on',e.id=='p-'+p));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==p));
 $('nav').classList.remove('open');scrollTo(0,0);try{history.replaceState(null,'','#'+p)}catch{}(HOOKS[p]||(()=>{}))()}
 const rerender=()=>(HOOKS[curPage]||(()=>{}))();
 function setLang(l){if(!I18N[l])return;LANG=l;try{localStorage.setItem('tsai_lang',l)}catch{}document.documentElement.lang=l;
-translateDom();buildNav();updateAcct();$('#lang').value=l;if(typeof refreshChatLang=='function')refreshChatLang();rerender()}
+translateDom();buildNav();updateAcct();$('#lang').value=l;rerender()}
 
 /* ---------- Saved items: on this device until you sign in, then on your account ---------- */
 const LS_KEY='tsai2';

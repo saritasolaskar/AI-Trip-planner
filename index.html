@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -123,16 +124,6 @@
  <h3>AI model check</h3><div id="imodel"></div>
 </section>
 
-<section class="pg" id="p-assistant">
- <h2 data-i18n="assistant_title">AI travel assistant</h2>
- <div class="demo" id="cnote"></div>
- <div class="panel">
-  <div aria-live="polite" id="chat"></div>
-  <div class="chips" id="sug"></div>
-  <form class="row" style="margin:0" onsubmit="sendChat(event,'#cin')"><input aria-label="Your question" id="cin" maxlength="1500" data-i18n-ph="chat_ph" autocomplete="off"><button class="btn" type="submit" data-i18n="send">Send</button><button class="btn alt" type="button" onclick="clearChat()" data-i18n="clear_chat">Clear chat</button></form>
- </div>
-</section>
-
 <section class="pg" id="p-dash">
  <h2 data-i18n="dash_title">Tourism management dashboard</h2>
  <div class="demo" id="dstatus"></div>
@@ -176,13 +167,6 @@
 </section>
 </main>
 <footer>TourismSense AI — college project · Data: Open-Meteo, OpenStreetMap contributors, Wikipedia / Wikimedia Commons, OSRM, Kaggle tourism dataset (anonymised profiles). Estimates are always labelled as estimates.</footer>
-<button class="fab" id="fab" onclick="toggleDrawer()" aria-label="AI assistant" title="AI assistant">💬</button>
-<aside class="drawer" id="drawer" hidden aria-label="AI assistant">
- <div class="dhead"><b data-i18n="ai_assistant">AI assistant</b><button class="btn alt sm" onclick="toggleDrawer()" data-i18n="close">Close</button></div>
- <div class="demo" id="dnote"></div>
- <div id="dmsgs" aria-live="polite"></div>
- <form class="cform" onsubmit="sendChat(event,'#din')"><input id="din" maxlength="1500" data-i18n-ph="chat_ph" autocomplete="off"><button class="btn" type="submit" data-i18n="send">Send</button></form>
-</aside>
 <dialog id="dlg"></dialog>
 <div id="toasts"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -196,7 +180,6 @@
 <script src="js/map.js"></script>
 <script src="js/insights.js"></script>
 <script src="js/planner.js"></script>
-<script src="js/chat.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/safety.js"></script>
 <script src="js/app.js"></script>
