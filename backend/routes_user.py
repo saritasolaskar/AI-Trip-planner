@@ -38,7 +38,12 @@ def login_required(fn):
 
 
 def _user_json(row):
-    return {"id": row["id"], "email": row["email"], "name": row["name"]}
+    return {
+        "id": row["id"],
+        "email": row["email"],
+        "name": row["name"],
+        "role": row["role"]
+    }
 
 
 # ---------- auth ----------
