@@ -250,130 +250,214 @@ function exportCSV() {
 
 
 /* =========================================================
-   EXPLAINABLE AI
+   EXPLAINABLE AI - SIMPLIFIED FOR TOURISTS
 ========================================================= */
 
 const xaiCache = {}, xaiTried = {};
 
-const sgn = (v, u) => {
-    const t = u(Math.abs(v));
-    return (/^0(\.0)?( pts)?$/.test(t) ? '' : v >= 0 ? '+' : '−') + t;
-};
 
-const upC = v => v >= 0 ? '#0f9d9a' : '#dc2626';
+function xaiNumber(value) {
+    const n = Number(value);
+
+    return Number.isFinite(n)
+        ? Math.round(n).toLocaleString('en-IN')
+        : 'Not available';
+}
 
 
-function xRows(items, fmt) {
-    const mx = Math.max(...items.map(i => Math.abs(i.v))) || 1;
+function xaiPercent(value) {
+    const n = Number(value);
 
-    return items.map(i => `
-        <div class="xrow">
-            <span class="xn">${esc(i.n)}</span>
-            <span class="xb">
-                <i style="width:${Math.max(3, Math.abs(i.v) / mx * 100)}%;background:${upC(i.v)}"></i>
-            </span>
-            <span class="xv">${fmt(i.v)}</span>
-            ${i.d ? `<span class="xd">${esc(i.d)}</span>` : ''}
-        </div>
-    `).join('');
+    return Number.isFinite(n)
+        ? Math.round(n * 100) + '%'
+        : 'Not available';
+}
+
+
+function xaiLevel(value) {
+    const level = String(value || '').toLowerCase();
+
+    if (level.includes('high')) return 'High';
+    if (level.includes('medium')) return 'Medium';
+    if (level.includes('low')) return 'Low';
+
+    return value || 'Not available';
+}
+
+
+function xaiLevelColor(value) {
+    const level = xaiLevel(value);
+
+    if (level === 'High') return '#dc2626';
+    if (level === 'Medium') return '#d97706';
+    if (level === 'Low') return '#0f9d9a';
+
+    return '#64748b';
+}
+
+
+function xaiTopFactors(items, limit = 2) {
+    if (!Array.isArray(items) || !items.length) {
+        return `
+            <p class="small">
+                Detailed factor information is not available.
+            </p>
+        `;
+    }
+
+    const selected = [...items]
+        .filter(item => Number.isFinite(Number(item.effect)))
+        .sort((a, b) =>
+            Math.abs(Number(b.effect)) - Math.abs(Number(a.effect))
+        )
+        .slice(0, limit);
+
+    if (!selected.length) {
+        return `
+            <p class="small">
+                Detailed factor information is not available.
+            </p>
+        `;
+    }
+
+    return selected.map(item => {
+        const effect = Number(item.effect);
+        const direction = effect > 0
+            ? 'Increases the prediction'
+            : effect < 0
+                ? 'Decreases the prediction'
+                : 'Small influence';
+
+        return `
+            <div class="xai-factor">
+                <div>
+                    <b>${esc(item.factor || 'Other factor')}</b>
+                    <p class="small">${esc(item.detail || direction)}</p>
+                </div>
+                <span class="forecast-tip">${direction}</span>
+            </div>
+        `;
+    }).join('');
 }
 
 
 function xaiHtml(e, d, example) {
-    const nf = n => Math.round(n).toLocaleString('en-IN');
+    const dm = e.demand || {};
+    const rk = e.risk || {};
+    const rd = e.readiness || {};
 
-    const dm = e.demand;
-    const rk = e.risk;
-    const rd = e.readiness;
-    const g = e.global;
+    const demandValue = xaiNumber(dm.prediction);
+    const riskLevel = xaiLevel(rk.level);
 
-    const gRows = k => {
-        const it = Object.entries(g[k].permutation).sort(
-            (a, b) => b[1].share - a[1].share
-        );
+    const readinessValue = Number(rd.score);
+    const hasReadiness = Number.isFinite(readinessValue);
 
-        const mx = it.length ? (it[0][1].share || 1) : 1;
+    const demandFactors = xaiTopFactors(dm.contributions, 2);
+    const riskFactors = xaiTopFactors(rk.contributions, 2);
 
-        return it.map(([n, v]) => `
-            <div class="xrow">
-                <span class="xn">${esc(n)}</span>
-                <span class="xb">
-                    <i style="width:${Math.max(2, v.share / mx * 100)}%;background:#0b2545"></i>
-                </span>
-                <span class="xv">${Math.round(v.share * 100)}%</span>
-                <span class="xd">
-                    ${g[k].builtin_share[n] == null ? '' :
-                        'Internal count: ' + Math.round(g[k].builtin_share[n] * 100) + '%'}
-                </span>
-            </div>
-        `).join('');
-    };
+    let travelTip = 'Check local conditions before finalising your travel plans.';
+
+    if (riskLevel === 'High') {
+        travelTip = 'Visit popular attractions early and consider quieter alternatives.';
+    } else if (riskLevel === 'Medium') {
+        travelTip = 'Plan popular attractions in advance and avoid peak visiting hours.';
+    } else if (riskLevel === 'Low') {
+        travelTip = 'This period may offer a more relaxed sightseeing experience.';
+    }
 
     return `
-        <p>
-            <b>${example ? 'Example: ' : ''}${esc(d.name)}</b>,
-            ${esc(e.period)}
-            (dataset profile “${esc(e.dataset_destination)}”).
-            ${example ? 'Pick a destination above to explain another one.' : ''}
-        </p>
+        <div class="xai-simple">
 
-        <h4>Why ${nf(dm.prediction)} predicted arrivals?</h4>
-        <p class="small">
-            The average prediction is ${nf(dm.average)}
-            (actual ${esc(e.period)} in the dataset: ${nf(dm.actual)}).
-            Each factor moves the prediction away from that average:
-        </p>
+            <div class="xai-intro">
+                <p class="small">
+                    ${example ? 'Example destination: ' : ''}
+                    <b>${esc(d.name)}</b>
+                    ${e.period ? ' · ' + esc(e.period) : ''}
+                </p>
 
-        ${xRows(dm.contributions.map(c => ({
-            n: c.factor, v: c.effect, d: c.detail
-        })), v => sgn(v, nf))}
+                <p>
+                    Here is a quick explanation of what influenced
+                    the model's prediction.
+                </p>
+            </div>
 
-        <h4>Why “${esc(rk.level)}” overcrowding risk?</h4>
-        <p class="small">
-            The model is ${Math.round(rk.probability * 100)}% confident in this level
-            (the average is ${Math.round(rk.average_probability * 100)}%).
-        </p>
+            <div class="xai-summary-grid">
 
-        ${xRows(rk.contributions.map(c => ({
-            n: c.factor, v: c.effect, d: c.detail
-        })), v => sgn(v * 100, x => Math.round(x) + ' pts'))}
+                <div class="xai-summary-card">
+                    <span class="xai-symbol">👥</span>
+                    <span class="small">Predicted visitors</span>
+                    <strong>${demandValue}</strong>
+                    <span class="small">AI-estimated demand</span>
+                </div>
 
-        <h4>Why readiness ${rd.score}/100?</h4>
-        <p class="small">
-            The readiness model uses six indicators.
-            Typical score: ${rd.typical}.
-        </p>
+                <div class="xai-summary-card">
+                    <span class="xai-symbol">⚠️</span>
+                    <span class="small">Crowd risk</span>
+                    <strong style="color:${xaiLevelColor(riskLevel)}">
+                        ${esc(riskLevel)}
+                    </strong>
+                    <span class="small">Estimated crowd-risk category</span>
+                </div>
 
-        ${xRows(rd.indicators.map(i => ({
-            n: i.name,
-            v: i.effect,
-            d: 'score ' + i.value + ' vs typical ' + i.typical
-        })), v => sgn(v, x => x.toFixed(1) + ' pts'))}
+                ${hasReadiness ? `
+                    <div class="xai-summary-card">
+                        <span class="xai-symbol">🏗️</span>
+                        <span class="small">Infrastructure readiness</span>
+                        <strong>${readinessValue}/100</strong>
+                        <span class="small">Destination profile score</span>
+                    </div>
+                ` : ''}
 
-        <h4>What the models rely on overall</h4>
-        <p class="small">
-            Measured on unseen ${esc(g.test_years)} data:
-            the share of accuracy that depends on each factor.
-        </p>
+            </div>
 
-        <p><b>Demand model</b></p>
-        ${gRows('demand')}
+            <details class="xai-details">
+                <summary>
+                    <b>What influenced visitor demand?</b>
+                    <span class="small">View the main factors</span>
+                </summary>
 
-        <p><b>Overcrowding-risk model</b></p>
-        ${gRows('risk')}
+                <div class="xai-detail-content">
+                    ${demandFactors}
+                </div>
+            </details>
 
-        <p class="small">
-            These come from the trained models.
-            “+” pushes the number up, “−” pushes it down.
-            The dataset profile stands in for ${esc(d.name)}.
-        </p>
+            <details class="xai-details">
+                <summary>
+                    <b>Why this crowd-risk level?</b>
+                    <span class="small">View the main factors</span>
+                </summary>
+
+                <div class="xai-detail-content">
+                    <p class="small">
+                        ${rk.probability == null
+                            ? 'The model returned a crowd-risk category.'
+                            : 'Model confidence in this risk category: ' +
+                                xaiPercent(rk.probability)}
+                    </p>
+                    ${riskFactors}
+                </div>
+            </details>
+
+            <div class="xai-travel-tip">
+                <b>💡 Travel tip</b>
+                <p>${esc(travelTip)}</p>
+            </div>
+
+            <p class="small xai-disclaimer">
+                These are AI estimates based on historical tourism data
+                and destination profiles. They are not live visitor counts
+                or real-time crowd measurements.
+            </p>
+
+        </div>
     `;
 }
 
 
 function renderXai(d, example) {
     if (!d) {
-        $('#xai').innerHTML = '<p>Destination information is unavailable.</p>';
+        $('#xai').innerHTML =
+            '<p>Destination information is unavailable.</p>';
         return;
     }
 
@@ -409,7 +493,8 @@ function renderXai(d, example) {
         })
         .catch(() => {
             xaiTried[d.id] = 0;
-            $('#xai').innerHTML = '<p>Could not load explainability information.</p>';
+            $('#xai').innerHTML =
+                '<p>Could not load explainability information.</p>';
         });
 }
 
@@ -460,6 +545,173 @@ function forecastError(message) {
 
 
 /* ---------------------------------------------------------
+   ACCURACY DISPLAY
+--------------------------------------------------------- */
+
+function accuracyValue(value) {
+    if (
+        value === null ||
+        value === undefined ||
+        !Number.isFinite(Number(value))
+    ) {
+        return 'Not available';
+    }
+
+    return pct(value);
+}
+
+
+function renderAccuracy(data) {
+    const accuracy = data || {};
+    const byYear = accuracy.by_year_ahead || accuracy;
+
+    const records = [
+        { label: '1 year ahead', data: byYear['1'] },
+        { label: '2 years ahead', data: byYear['2'] },
+        { label: '3 years ahead', data: byYear['3'] }
+    ];
+
+    if (!records.some(item => item.data)) {
+        return `
+            <div class="empty">
+                <b>Historical accuracy information is unavailable.</b>
+                <p class="small">
+                    The forecast is available, but historical testing
+                    results were not returned.
+                </p>
+            </div>
+        `;
+    }
+
+    return `
+        <div class="reliability-grid">
+            ${records.map(item => `
+                <div class="forecast-card">
+                    <span class="forecast-kicker">${item.label}</span>
+                    <strong>
+                        ${item.data
+                            ? accuracyValue(item.data.mape)
+                            : 'N/A'}
+                    </strong>
+                    <small>Average visitor prediction error</small>
+                </div>
+            `).join('')}
+        </div>
+
+        <h4>Visitor prediction comparison</h4>
+
+        <p class="small">
+            MAPE measures the average percentage difference between
+            predicted visitor numbers and actual historical values.
+            Lower is better.
+        </p>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Model error</th>
+                        <th>Baseline error</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${records.map(item => {
+                        const d = item.data;
+
+                        if (!d) {
+                            return `
+                                <tr>
+                                    <td>${item.label}</td>
+                                    <td colspan="3">Not available</td>
+                                </tr>
+                            `;
+                        }
+
+                        const model = Number(d.mape);
+                        const baseline = Number(d.mape_baseline);
+
+                        let comparison = 'Not available';
+
+                        if (
+                            Number.isFinite(model) &&
+                            Number.isFinite(baseline)
+                        ) {
+                            comparison = model < baseline
+                                ? 'Better than baseline'
+                                : model > baseline
+                                    ? 'Higher error than baseline'
+                                    : 'Equal to baseline';
+                        }
+
+                        return `
+                            <tr>
+                                <td>${item.label}</td>
+                                <td>${accuracyValue(d.mape)}</td>
+                                <td>${accuracyValue(d.mape_baseline)}</td>
+                                <td>${comparison}</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>
+
+        <h4>Crowd-risk model performance</h4>
+
+        <p class="small">
+            Risk accuracy measures how often the model correctly classified
+            historical crowd-risk categories. High-risk recall measures
+            how many actual high-risk cases it identified.
+        </p>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Risk accuracy</th>
+                        <th>High-risk recall</th>
+                        <th>Test records</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${records.map(item => {
+                        const d = item.data;
+
+                        if (!d) {
+                            return `
+                                <tr>
+                                    <td>${item.label}</td>
+                                    <td colspan="3">Not available</td>
+                                </tr>
+                            `;
+                        }
+
+                        return `
+                            <tr>
+                                <td>${item.label}</td>
+                                <td>${accuracyValue(d.risk_accuracy)}</td>
+                                <td>${accuracyValue(d.high_recall)}</td>
+                                <td>${forecastNumber(d.n)}</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="small">
+            These results come from historical backtesting, not live
+            monitoring of actual tourist locations. Historical performance
+            does not guarantee future accuracy.
+        </p>
+    `;
+}
+
+
+/* ---------------------------------------------------------
    LOAD FORECAST
 --------------------------------------------------------- */
 
@@ -469,9 +721,7 @@ async function renderForecast() {
     const sel = $('#fd')?.value || 'all';
     const n = Number($('#fh')?.value) || 12;
 
-    // Removed the forecast explanation section.
     $('#fnote').textContent = '';
-
     $('#fstats').innerHTML = '';
     $('#ftable').innerHTML = '';
     $('#facc').innerHTML = 'Checking model reliability...';
@@ -537,8 +787,6 @@ async function renderForecast() {
         );
         return;
     }
-
-    // Forecast explanation removed. The forecast data is still displayed below.
 
     /* ---------------------------------
        FORECAST SUMMARY CARDS
@@ -791,77 +1039,10 @@ async function renderForecast() {
 
 
     /* ---------------------------------
-       MODEL RELIABILITY
+       UNDERSTANDING PREDICTION ACCURACY
     --------------------------------- */
 
-    const a1 = a['1'];
-    const a2 = a['2'];
-
-    if (a1) {
-        $('#facc').innerHTML = `
-            <div class="reliability-grid">
-                <div>
-                    <strong>${pct(a1.mape)}</strong>
-                    <span>Average visitor prediction error (first year)</span>
-                </div>
-
-                <div>
-                    <strong>${Math.round(Number(a1.risk_accuracy || 0) * 100)}%</strong>
-                    <span>Historical crowd-risk classification accuracy</span>
-                </div>
-            </div>
-
-            <h4>What does prediction error mean?</h4>
-
-            <p>
-                During historical testing, the first-year visitor predictions
-                differed from the actual dataset values by approximately
-                <b>${pct(a1.mape)}</b> on average.
-            </p>
-
-            ${a2 ? `
-                <p>
-                    The second-year visitor prediction error was approximately
-                    <b>${pct(a2.mape)}</b>.
-                </p>
-            ` : ''}
-
-            <p>
-                The model was compared with a simple baseline that repeats
-                last year's visitor figure. Its baseline error was approximately
-                <b>${pct(a1.mape_baseline)}</b>.
-            </p>
-
-            <p>
-                The combined prediction for all destinations had an error of
-                approximately <b>${pct(a1.mape_total)}</b>.
-            </p>
-
-            <p>
-                The crowd-risk model matched the historical risk category
-                approximately
-                <b>${Math.round(Number(a1.risk_accuracy || 0) * 100)}%</b>
-                of the time.
-            </p>
-
-            <p class="small">
-                These values come from historical model testing, not live
-                monitoring of actual tourist locations. Future results may differ.
-            </p>
-        `;
-    } else {
-        $('#facc').innerHTML = `
-            <p>
-                The model uses historical tourism patterns to estimate future
-                visitor numbers.
-            </p>
-
-            <p class="small">
-                A separate historical reliability report is not available
-                for this selection.
-            </p>
-        `;
-    }
+    $('#facc').innerHTML = renderAccuracy(a);
 }
 
 
