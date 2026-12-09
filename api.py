@@ -574,12 +574,13 @@ def dashboard():
     })
 
 
-from backend import routes_ai, routes_data, routes_user  # noqa: E402
+from backend import routes_ai, routes_data, routes_user, routes_admin  # noqa: E402
 
 routes_ai.init({"crowd": crowd_estimate, "live": lambda dest_id: db.latest_live_crowd(f"dest:{dest_id}", C.LIVE_CROWD_MAX_AGE_MIN)})
 app.register_blueprint(routes_data.bp)
 app.register_blueprint(routes_user.bp)
 app.register_blueprint(routes_ai.bp)
+app.register_blueprint(routes_admin.bp)
 
 if __name__ == "__main__":
     import os

@@ -512,3 +512,52 @@ def latest_live_crowd(place_key, max_age_min):
         "measured_at": r["measured_at"],
         "age_minutes": round(age.total_seconds() / 60)
     }
+
+# =========================================================
+# ADMIN DASHBOARD QUERIES
+# =========================================================
+
+def admin_overview(destination_count=0):
+    """Counts used by the administrator dashboard."""
+
+    with conn() as c:
+        users = c.execute(
+            "SELECT COUNT(*) AS total FROM users"
+        ).fetchone()["total"]
+
+        admins = c.execute(
+            "SELECT COUNT(*) AS total FROM users WHERE role='admin'"
+        ).fetchone()["total"]
+
+        trips = c.execute(
+            "SELECT COUNT(*) AS total FROM itineraries"
+        ).fetchone()["total"]
+
+        reviews = c.execute(
+            "SELECT COUNT(*) AS total FROM reviews"
+        ).fetchone()["total"]
+
+    return {
+        "total_users": users,
+        "total_admins": admins,
+        "total_tourists": users - admins,
+        "total_destinations": destination_count,
+        "total_trips_saved": trips,
+        "total_reviews": reviews
+    }
+
+
+def admin_user_list():
+    """Return safe user details. Never return password hashes."""
+
+    with conn() as c:
+        rows = c.execute(
+            """
+            SELECT id, name, email, role, created_at
+            FROM users
+            ORDER BY id DESC
+            LIMIT 500
+            """
+        ).fetchall()
+
+    return [dict(row) for row in rows]
