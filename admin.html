@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TourismSense AI | Admin Dashboard</title>
+    <link href="css/style.css" rel="stylesheet">
+    <style>
+        body { background: #f3f7fb; }
+        .admin-wrap { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .admin-top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+        .admin-top h1 { margin:0; }
+        .admin-sub { color:#64748b; margin:6px 0 24px; }
+        .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin:22px 0; }
+        .admin-stat { background:white; border:1px solid #dbe5ef; border-radius:14px; padding:20px; }
+        .admin-stat p { color:#64748b; margin:0 0 8px; }
+        .admin-stat strong { font-size:2rem; color:#0b2545; }
+        .admin-panel { background:white; border:1px solid #dbe5ef; border-radius:14px; padding:20px; margin-top:20px; }
+        .admin-panel h2 { margin-top:0; }
+        .admin-table-wrap { overflow-x:auto; }
+        .admin-table { width:100%; border-collapse:collapse; min-width:650px; }
+        .admin-table th,.admin-table td { padding:12px; text-align:left; border-bottom:1px solid #e2e8f0; }
+        .admin-table th { color:#475569; background:#f8fafc; }
+        .role-pill { display:inline-block; padding:4px 9px; border-radius:20px; background:#e0f2fe; color:#075985; font-size:.82rem; }
+        .admin-error { color:#b91c1c; }
+        .admin-muted { color:#64748b; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">🧭 Tourism <b>Sense</b> AI · Admin</div>
+        <div class="hctl">
+            <a class="btn alt sm" href="/">Tourist Website</a>
+            <button class="btn sm" id="logoutBtn">Sign Out</button>
+        </div>
+    </header>
+
+    <main class="admin-wrap">
+        <div class="admin-top">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p class="admin-sub" id="welcome">Loading administrator account...</p>
+            </div>
+            <button class="btn alt" id="refreshBtn">↻ Refresh Data</button>
+        </div>
+
+        <p id="message" class="admin-muted">Checking administrator access...</p>
+
+        <section id="dashboard" hidden>
+            <div class="admin-stats">
+                <div class="admin-stat">
+                    <p>Total Registered Users</p>
+                    <strong id="totalUsers">0</strong>
+                </div>
+                <div class="admin-stat">
+                    <p>Tourist Accounts</p>
+                    <strong id="totalTourists">0</strong>
+                </div>
+                <div class="admin-stat">
+                    <p>Admin Accounts</p>
+                    <strong id="totalAdmins">0</strong>
+                </div>
+                <div class="admin-stat">
+                    <p>Destinations</p>
+                    <strong id="totalDestinations">0</strong>
+                </div>
+                <div class="admin-stat">
+                    <p>Saved Trips</p>
+                    <strong id="totalTrips">0</strong>
+                </div>
+                <div class="admin-stat">
+                    <p>User Reviews</p>
+                    <strong id="totalReviews">0</strong>
+                </div>
+            </div>
+
+            <section class="admin-panel">
+                <h2>User Management</h2>
+                <p class="admin-muted">Registered accounts and their assigned roles.</p>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Registered On</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr><td colspan="5">Loading users...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
