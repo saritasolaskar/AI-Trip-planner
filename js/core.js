@@ -108,6 +108,7 @@ const PAGES=[
     ['home','nav_home'],
     ['userdash','nav_user_dashboard'],
     ['explore','nav_explore'],
+    ['hidden-gems','nav_hidden_gems'],
     ['planner','nav_planner'],
     ['hotels','nav_hotels'],
     ['map','nav_map'],
@@ -151,7 +152,9 @@ function buildNav(){
 
         const label=p[0]==='userdash'
             ? 'My Dashboard'
-            : t(p[1]);
+            : p[0]==='hidden-gems'
+                ? 'Hidden Gems'
+                : t(p[1]);
 
         return `<button data-p="${p[0]}" onclick="go('${p[0]}')">${esc(label)}</button>`;
 
