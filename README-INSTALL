@@ -1,0 +1,141 @@
+# TourismSense AI — Hidden Gems add-on
+
+This package is an add-on for the existing `saritasolaskar/AI-Trip-planner` project.
+It does not replace any existing project files. Copy the three new source files into
+the matching folders, then make the small additions below.
+
+## 1. Add these new files
+
+Copy:
+- `backend/routes_hidden_gems.py` -> `backend/routes_hidden_gems.py`
+- `js/hidden-gems.js` -> `js/hidden-gems.js`
+- `css/hidden-gems.css` -> `css/hidden-gems.css`
+
+Copy the HTML from `hidden-gems-section.html.txt` into `index.html` inside `<main>`,
+immediately before `</main>`.
+
+## 2. Add the database table in `backend/db.py`
+
+Inside the existing `SCHEMA = """ ... """` string, add this SQL before the closing
+triple quote. Do not delete or replace any existing table definitions.
+
+```sql
+CREATE TABLE IF NOT EXISTS hidden_gems(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    place_name TEXT NOT NULL,
+    address TEXT NOT NULL,
+    map_link TEXT,
+    category TEXT NOT NULL,
+    description TEXT NOT NULL,
+    why_visit TEXT NOT NULL,
+    photos TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_hidden_gems_created
+ON hidden_gems(created_at);
+```
+
+The existing `db.init()` runs the SCHEMA on startup and creates the table without
+deleting existing users or project data.
+
+## 3. Register the new API in `api.py`
+
+At the existing import near the bottom, change:
+
+```python
+from backend import routes_ai, routes_data, routes_user, routes_admin
+```
+
+to:
+
+```python
+from backend import routes_ai, routes_data, routes_user, routes_admin, routes_hidden_gems
+```
+
+Then, after the existing blueprint registrations, add:
+
+```python
+app.register_blueprint(routes_hidden_gems.bp)
+```
+
+Do not remove any existing blueprint registration.
+
+## 4. Increase the upload limit in `api.py`
+
+Find the existing setting:
+
+```python
+MAX_CONTENT_LENGTH=512 * 1024
+```
+
+Change only that value to:
+
+```python
+MAX_CONTENT_LENGTH=20 * 1024 * 1024
+```
+
+This permits multipart uploads. The Hidden Gems endpoint still limits each image
+to 3 MB and each post to five images.
+
+## 5. Add the stylesheet in `index.html`
+
+In the `<head>`, immediately after the existing `css/style.css` link, add:
+
+```html
+<link href="css/hidden-gems.css" rel="stylesheet">
+```
+
+## 6. Add the navigation entry in `js/core.js`
+
+In the existing `PAGES` array, add this entry near Explore:
+
+```javascript
+['hidden-gems','nav_hidden_gems'],
+```
+
+In `buildNav()`, replace the existing label expression:
+
+```javascript
+const label=p[0]==='userdash'
+    ? 'My Dashboard'
+    : t(p[1]);
+```
+
+with:
+
+```javascript
+const label=p[0]==='userdash'
+    ? 'My Dashboard'
+    : p[0]==='hidden-gems'
+        ? 'Hidden Gems'
+        : t(p[1]);
+```
+
+This preserves the existing role visibility rules for the dashboards.
+
+## 7. Load the new JavaScript in `index.html`
+
+Add this script after `js/core.js` and before `js/app.js`:
+
+```html
+<script src="js/hidden-gems.js"></script>
+```
+
+For example, keep the existing script order and insert it after `js/safety.js`
+and before `js/app.js`.
+
+## 8. Important notes
+
+- Hidden Gems can be browsed without signing in.
+- A user must sign in to submit a post.
+- A user can delete only their own post.
+- There is no admin approval or pending queue.
+- Photos are stored under `data/hidden_gems/`; this folder is created automatically.
+- The SQLite database remains `data/tourismsense.db`.
+- Back up your project before editing `db.py`, `api.py`, `index.html` or `js/core.js`.
+- This add-on was prepared against the current GitHub versions inspected, but it has
+  not been installed or tested in your live deployment. Test locally before pushing
+  to `main`.

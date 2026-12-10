@@ -1284,3 +1284,105 @@ footer {
         padding: 1rem;
     }
 }
+
+
+/* Hidden Gems feature styles */
+.hg-intro {
+    margin-bottom: 1.2rem;
+}
+.hg-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
+}
+.hg-field-full {
+    grid-column: 1 / -1;
+}
+.hg-field label {
+    margin-bottom: .35rem;
+}
+.hg-field textarea {
+    width: 100%;
+    min-height: 95px;
+    resize: vertical;
+    font: inherit;
+    padding: .65rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.hg-field input[type="file"] {
+    padding: .5rem;
+}
+.hg-hint {
+    display: block;
+    color: var(--mut);
+    font-size: .82rem;
+    margin-top: .25rem;
+}
+.hg-toolbar {
+    display: flex;
+    gap: .7rem;
+    margin: 1rem 0;
+}
+.hg-toolbar input {
+    flex: 1;
+}
+.hg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+.hg-card {
+    overflow: hidden;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px #0b25451a;
+}
+.hg-photos {
+    display: flex;
+    overflow-x: auto;
+    gap: 3px;
+    background: var(--sky);
+}
+.hg-photos img {
+    width: 100%;
+    min-width: 100%;
+    height: 205px;
+    object-fit: cover;
+}
+.hg-card-body {
+    padding: 1rem;
+}
+.hg-card-body h3 {
+    margin: .45rem 0 .25rem;
+}
+.hg-address {
+    color: var(--mut);
+    font-size: .9rem;
+}
+.hg-card-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin-top: .9rem;
+}
+.hg-card-footer small {
+    color: var(--mut);
+    margin-right: auto;
+}
+.hg-card-footer a {
+    color: var(--teal);
+    font-weight: 600;
+}
+@media (max-width: 650px) {
+    .hg-form-grid {
+        grid-template-columns: 1fr;
+    }
+    .hg-field-full {
+        grid-column: auto;
+    }
+    .hg-toolbar {
+        flex-direction: column;
+    }
+}
