@@ -112,7 +112,7 @@ def _overpass(query):
                 res = request_json(
                     url,
                     data="data=" + urllib.parse.quote(query),
-                    timeout=12
+                    timeout=40
                 )
 
             except UpstreamError as e:
