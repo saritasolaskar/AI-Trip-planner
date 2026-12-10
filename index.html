@@ -109,86 +109,50 @@
 </section>
 
 
-<!-- TOURIST USER DASHBOARD -->
+<!-- TOURIST PERSONAL DASHBOARD -->
 
 <section class="pg" id="p-userdash">
 
  <div class="hero">
-
-  <h1>Welcome, <span id="userWelcome">Tourist</span>!</h1>
-
-  <p>
-   Your personal travel dashboard.
-   Explore destinations, plan trips and make informed travel decisions.
-  </p>
-
-  <button class="btn" onclick="go('explore')">
-   Explore Destinations
-  </button>
-
-  <button class="btn alt" onclick="go('planner')">
-   Plan My Trip
-  </button>
-
+  <h1>Welcome back, <span id="userWelcome">Tourist</span>!</h1>
+  <p>Your personal travel account overview.</p>
  </div>
 
- <h2>Your Travel Dashboard</h2>
+ <h2>My Profile</h2>
 
- <p class="small">
-  Access your travel tools and saved information from one place.
- </p>
-
- <div class="grid">
-
-  <div class="panel">
-   <h3>🌍 Explore Destinations</h3>
-   <p>Discover tourist destinations and their details.</p>
-   <button class="btn" onclick="go('explore')">Explore</button>
-  </div>
-
-  <div class="panel">
-   <h3>🧳 Trip Planner</h3>
-   <p>Create a travel itinerary based on your preferences.</p>
-   <button class="btn" onclick="go('planner')">Plan Trip</button>
-  </div>
-
-  <div class="panel">
-   <h3>🏨 Hotels and Hospitality</h3>
-   <p>Find hotels and nearby hospitality services.</p>
-   <button class="btn" onclick="go('hotels')">Find Hotels</button>
-  </div>
-
-  <div class="panel">
-   <h3>🌦️ Weather and Crowd Insights</h3>
-   <p>Check weather conditions and estimated crowd levels.</p>
-   <button class="btn" onclick="go('insights')">View Insights</button>
-  </div>
-
-  <div class="panel">
-   <h3>📈 Tourism Forecast</h3>
-   <p>View AI-based tourism demand predictions.</p>
-   <button class="btn" onclick="go('forecast')">View Forecast</button>
-  </div>
-
-  <div class="panel">
-   <h3>🗺️ Map and Nearby Services</h3>
-   <p>Explore routes and nearby facilities.</p>
-   <button class="btn" onclick="go('map')">Open Map</button>
-  </div>
-
-  <div class="panel">
-   <h3>🛡️ Travel Safety</h3>
-   <p>Access emergency numbers and travel alerts.</p>
-   <button class="btn" onclick="go('safety')">View Safety</button>
-  </div>
-
-  <div class="panel">
-   <h3>❤️ Saved Trips and Favourites</h3>
-   <p>Access your saved destinations, places and itineraries.</p>
-   <button class="btn" onclick="go('saved')">View Saved Items</button>
-  </div>
-
+ <div class="panel">
+  <p><b>Name:</b> <span id="profileName">-</span></p>
+  <p><b>Email:</b> <span id="profileEmail">-</span></p>
+  <p><b>Account Type:</b> Tourist</p>
  </div>
+
+ <h2>My Travel Summary</h2>
+
+ <div class="stats">
+  <div class="panel">
+   <h3 id="tripCount">0</h3>
+   <p>Planned Trips</p>
+  </div>
+
+  <div class="panel">
+   <h3 id="destinationCount">0</h3>
+   <p>Saved Destinations</p>
+  </div>
+
+  <div class="panel">
+   <h3 id="placeCount">0</h3>
+   <p>Saved Places</p>
+  </div>
+ </div>
+
+ <h2>My Planned Trips</h2>
+ <div id="userTrips"></div>
+
+ <h2>My Saved Destinations</h2>
+ <div id="userDestinations"></div>
+
+ <h2>My Saved Places</h2>
+ <div id="userPlaces"></div>
 
 </section>
 

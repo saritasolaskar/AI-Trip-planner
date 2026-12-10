@@ -49,7 +49,7 @@ function openAccount() {
 }
 
 // =====================================
-// TOURIST DASHBOARD
+// TOURIST PERSONAL DASHBOARD
 // =====================================
 
 function renderUserDashboard() {
@@ -59,11 +59,89 @@ function renderUserDashboard() {
         return;
     }
 
+    // Personal profile
     const welcome = $('#userWelcome');
+    const profileName = $('#profileName');
+    const profileEmail = $('#profileEmail');
 
     if (welcome) {
         welcome.textContent = ME.name || 'Tourist';
     }
+
+    if (profileName) {
+        profileName.textContent = ME.name || '-';
+    }
+
+    if (profileEmail) {
+        profileEmail.textContent = ME.email || '-';
+    }
+
+    // User-specific saved information
+    const trips = SERVER.itineraries || [];
+    const destinations = SERVER.destinations || [];
+    const places = SERVER.places || [];
+
+    // Summary counts
+    $('#tripCount').textContent = trips.length;
+    $('#destinationCount').textContent = destinations.length;
+    $('#placeCount').textContent = places.length;
+
+    // Planned trips
+    $('#userTrips').innerHTML = trips.length
+        ? trips.map(trip => `
+            <div class="panel">
+                <h3>${esc(trip.title || 'My Trip')}</h3>
+
+                <p class="small">
+                    Saved on: ${esc(fmtT(trip.created_at))}
+                </p>
+
+                <button
+                    class="btn sm"
+                    onclick="openTrip(${Number(trip.id)})">
+                    View Trip
+                </button>
+            </div>
+        `).join('')
+        : `
+            <div class="empty">
+                You have not saved any trips yet.
+            </div>
+        `;
+
+    // Saved destinations
+    $('#userDestinations').innerHTML = destinations.length
+        ? destinations.map(id => {
+            const d = dest(id);
+
+            return `
+                <div class="panel">
+                    <b>${esc(d ? d.name : id)}</b>
+                </div>
+            `;
+        }).join('')
+        : `
+            <div class="empty">
+                You have not saved any destinations yet.
+            </div>
+        `;
+
+    // Saved hotels and other places
+    $('#userPlaces').innerHTML = places.length
+        ? places.map(place => `
+            <div class="panel">
+                <b>${esc(place.name || place.place_key || 'Saved place')}</b>
+
+                <p class="small">
+                    ${esc(place.category || 'Saved place')}
+                </p>
+            </div>
+        `).join('')
+        : `
+            <div class="empty">
+                You have not saved any places yet.
+            </div>
+        `;
 }
 
 HOOKS.userdash = renderUserDashboard;
@@ -163,19 +241,13 @@ async function submitAuth(e, mode) {
     // Store logged-in user details.
     ME = r.data.user;
 
-    // =================================
-    // ADMIN DASHBOARD REDIRECTION
-    // =================================
-
+    // Admin goes to the separate Admin Dashboard.
     if (ME.role === 'admin') {
         window.location.href = '/admin';
         return;
     }
 
-    // =================================
-    // TOURIST LOGIN / REGISTRATION
-    // =================================
-
+    // Load the tourist's saved account data.
     await Store.sync();
     await Store.refresh();
 
@@ -186,7 +258,7 @@ async function submitAuth(e, mode) {
 
     toast('✓ ' + ME.name);
 
-    // Open Tourist Dashboard.
+    // Open personal Tourist Dashboard.
     go('userdash');
 }
 
