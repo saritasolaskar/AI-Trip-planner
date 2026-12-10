@@ -53,6 +53,7 @@ function accHtml(it){
 const riskLbl=r=>t('risk_'+r);
 const riskTag=(r,extra='')=>`<span class="tag" style="background:${RISKC[r]}22;color:${RISKC[r]};font-weight:600">${esc(riskLbl(r))}${extra}</span>`;
 
+
 /* ---------- API ---------- */
 
 let apiUp=null;
@@ -83,6 +84,7 @@ const apiGet=async p=>{
     return r.ok?r.data:null;
 };
 
+
 /* ---------- UI helpers ---------- */
 
 function toast(m){
@@ -98,6 +100,7 @@ function modal(html){
     $('#dlg').innerHTML=html+`<p><button class="btn alt" onclick="dlg.close()">${esc(t('close'))}</button></p>`;
     $('#dlg').showModal();
 }
+
 
 /* ---------- Navigation ---------- */
 
@@ -118,18 +121,29 @@ const PAGES=[
 const HOOKS={};
 let curPage='home';
 
+
+/* ---------- Build navigation according to role ---------- */
+
 function buildNav(){
 
     const visiblePages=PAGES.filter(([page])=>{
 
+        // Personal dashboard: signed-in tourists only.
         if(page==='userdash'){
             return ME && ME.role==='user';
         }
 
+        // Management dashboard: admins only.
         if(page==='dash'){
             return ME && ME.role==='admin';
         }
 
+        // Tourism demand forecast: admins only.
+        if(page==='forecast'){
+            return ME && ME.role==='admin';
+        }
+
+        // All other public tourist features remain available.
         return true;
     });
 
@@ -148,25 +162,35 @@ function buildNav(){
     });
 }
 
+
+/* ---------- Page navigation ---------- */
+
 function go(p){
 
-    // Only signed-in tourists can access the tourist dashboard.
+    // Only signed-in tourists can access My Dashboard.
     if(p==='userdash' && (!ME || ME.role!=='user')){
         p='home';
     }
 
-    // Admins use their separate admin dashboard.
-    if(p==='dash' && ME && ME.role==='admin'){
-        window.location.href='/admin';
-        return;
+    // Admin dashboard pages are opened separately.
+    if(p==='dash' || p==='forecast'){
+
+        if(ME && ME.role==='admin'){
+
+            if(p==='forecast'){
+                window.location.href='/admin#forecast';
+            }else{
+                window.location.href='/admin';
+            }
+
+            return;
+        }
+
+        // Tourists and visitors cannot open admin pages.
+        p='home';
     }
 
-    // Prevent public users and tourists from opening the management dashboard.
-    if(p==='dash'){
-        p=ME && ME.role==='user'?'userdash':'home';
-    }
-
-    // Admins should not open the tourist dashboard.
+    // Admins should not open the tourist personal dashboard.
     if(p==='userdash' && ME && ME.role==='admin'){
         window.location.href='/admin';
         return;
@@ -183,6 +207,7 @@ function go(p){
     });
 
     $('nav').classList.remove('open');
+
     scrollTo(0,0);
 
     try{
@@ -193,6 +218,9 @@ function go(p){
 }
 
 const rerender=()=>(HOOKS[curPage]||(()=>{}))();
+
+
+/* ---------- Language ---------- */
 
 function setLang(l){
     if(!I18N[l])return;
@@ -210,6 +238,7 @@ function setLang(l){
     $('#lang').value=l;
     rerender();
 }
+
 
 /* ---------- Saved items ---------- */
 
@@ -243,6 +272,7 @@ let SERVER={
     places:[],
     itineraries:[]
 };
+
 
 const Store={
 

@@ -6,48 +6,94 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TourismSense AI | Admin Dashboard</title>
     <link href="css/style.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
-        body { background: #f3f7fb; }
-        .admin-wrap { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        body { background:#f3f7fb; }
+        .admin-wrap { max-width:1250px; margin:30px auto; padding:0 20px; }
         .admin-top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
         .admin-top h1 { margin:0; }
-        .admin-sub { color:#64748b; margin:6px 0 24px; }
-        .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin:22px 0; }
-        .admin-stat { background:white; border:1px solid #dbe5ef; border-radius:14px; padding:20px; }
+        .admin-sub,.admin-muted { color:#64748b; }
+        .admin-nav { display:flex; gap:10px; flex-wrap:wrap; margin:24px 0; }
+        .admin-nav button { border:1px solid #cbd5e1; background:white; color:#0b2545; padding:11px 17px; border-radius:9px; cursor:pointer; font-weight:600; }
+        .admin-nav button.active { background:#0b2545; color:white; }
+        .admin-page { display:none; }
+        .admin-page.active { display:block; }
+        .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:15px; margin:22px 0; }
+        .admin-stat,.admin-panel,.admin-chart { background:white; border:1px solid #dbe5ef; border-radius:14px; padding:19px; }
         .admin-stat p { color:#64748b; margin:0 0 8px; }
-        .admin-stat strong { font-size:2rem; color:#0b2545; }
-        .admin-panel { background:white; border:1px solid #dbe5ef; border-radius:14px; padding:20px; margin-top:20px; }
-        .admin-panel h2 { margin-top:0; }
+        .admin-stat strong { font-size:1.8rem; color:#0b2545; }
+        .admin-panel,.admin-chart { margin-top:20px; }
+        .admin-panel h2,.admin-chart h3 { margin-top:0; }
         .admin-table-wrap { overflow-x:auto; }
         .admin-table { width:100%; border-collapse:collapse; min-width:650px; }
         .admin-table th,.admin-table td { padding:12px; text-align:left; border-bottom:1px solid #e2e8f0; }
         .admin-table th { color:#475569; background:#f8fafc; }
         .role-pill { display:inline-block; padding:4px 9px; border-radius:20px; background:#e0f2fe; color:#075985; font-size:.82rem; }
         .admin-error { color:#b91c1c; }
-        .admin-muted { color:#64748b; }
+        .admin-controls { display:flex; gap:15px; flex-wrap:wrap; margin:18px 0; }
+        .admin-controls label { display:block; font-weight:600; margin-bottom:6px; }
+        .admin-controls select { min-width:180px; padding:10px; border:1px solid #cbd5e1; border-radius:8px; }
+        .admin-chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+        .chart-area { position:relative; height:320px; }
+        .forecast-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:20px 0; }
+        .forecast-card { background:white; border:1px solid #dbe5ef; border-radius:12px; padding:17px; }
+        .forecast-card strong { display:block; font-size:1.55rem; color:#0b2545; margin:8px 0; }
+        .forecast-card small { color:#64748b; }
+        .forecast-month { background:white; border:1px solid #dbe5ef; border-radius:10px; padding:14px; margin:10px 0; display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap; }
+        .forecast-month strong { display:block; margin-bottom:5px; }
+        .forecast-month-detail { text-align:right; }
+        .admin-status { padding:12px; background:#eef6ff; border-radius:9px; color:#334155; }
+        .admin-section-title { margin-top:28px; }
+        @media(max-width:600px) {
+            .forecast-month-detail { text-align:left; }
+            .chart-area { height:260px; }
+        }
     </style>
 </head>
+
 <body>
-    <header>
-        <div class="logo">🧭 Tourism <b>Sense</b> AI · Admin</div>
-        <div class="hctl">
-            <a class="btn alt sm" href="/">Tourist Website</a>
-            <button class="btn sm" id="logoutBtn">Sign Out</button>
+<header>
+    <div class="logo">🧭 Tourism <b>Sense</b> AI · Admin</div>
+    <div class="hctl">
+        <a class="btn alt sm" href="/">Tourist Website</a>
+        <button class="btn sm" id="logoutBtn">Sign Out</button>
+    </div>
+</header>
+
+<main class="admin-wrap">
+
+    <div class="admin-top">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p class="admin-sub" id="welcome">Checking administrator account...</p>
         </div>
-    </header>
+        <button class="btn alt" id="refreshBtn">↻ Refresh Data</button>
+    </div>
 
-    <main class="admin-wrap">
-        <div class="admin-top">
-            <div>
-                <h1>Admin Dashboard</h1>
-                <p class="admin-sub" id="welcome">Loading administrator account...</p>
-            </div>
-            <button class="btn alt" id="refreshBtn">↻ Refresh Data</button>
-        </div>
+    <p id="message" class="admin-status">Checking administrator access...</p>
 
-        <p id="message" class="admin-muted">Checking administrator access...</p>
+    <div id="adminContent" hidden>
 
-        <section id="dashboard" hidden>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <button class="active" data-page="management">
+                Tourism Management Dashboard
+            </button>
+            <button data-page="forecast">
+                Tourism Demand Forecast
+            </button>
+        </nav>
+
+        <!-- TOURISM MANAGEMENT DASHBOARD -->
+        <section id="management" class="admin-page active">
+
+            <h2>Tourism Management Dashboard</h2>
+            <p class="admin-muted">
+                Overview of registered users, tourism destinations,
+                saved trips and tourism demand indicators.
+            </p>
+
             <div class="admin-stats">
                 <div class="admin-stat">
                     <p>Total Registered Users</p>
@@ -76,8 +122,34 @@
             </div>
 
             <section class="admin-panel">
+                <h2>Tourism Demand Overview</h2>
+                <p class="admin-muted" id="managementNote">
+                    Loading tourism indicators...
+                </p>
+
+                <div class="admin-chart-grid">
+                    <div class="admin-chart">
+                        <h3>Monthly Tourist Arrivals</h3>
+                        <div class="chart-area">
+                            <canvas id="adminArrivalsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="admin-chart">
+                        <h3>Predicted Visitors by Destination</h3>
+                        <div class="chart-area">
+                            <canvas id="adminDestinationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-panel">
                 <h2>User Management</h2>
-                <p class="admin-muted">Registered accounts and their assigned roles.</p>
+                <p class="admin-muted">
+                    Registered accounts and their assigned roles.
+                </p>
+
                 <div class="admin-table-wrap">
                     <table class="admin-table">
                         <thead>
@@ -96,8 +168,68 @@
                 </div>
             </section>
         </section>
-    </main>
 
-    <script src="js/admin.js"></script>
+        <!-- TOURISM DEMAND FORECAST -->
+        <section id="forecast" class="admin-page">
+
+            <h2>Tourism Demand Forecast</h2>
+            <p class="admin-muted">
+                AI-based estimates of upcoming tourist demand,
+                possible visitor ranges and crowd-risk outlook.
+            </p>
+
+            <div class="admin-controls">
+                <div>
+                    <label for="forecastDestination">Select Destination</label>
+                    <select id="forecastDestination">
+                        <option value="all">All Destinations</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="forecastMonths">Forecast Period</label>
+                    <select id="forecastMonths">
+                        <option value="6">Next 6 months</option>
+                        <option value="12" selected>Next 12 months</option>
+                        <option value="18">Next 18 months</option>
+                        <option value="24">Next 24 months</option>
+                    </select>
+                </div>
+
+                <div style="align-self:end">
+                    <button class="btn" id="forecastRefresh">
+                        Generate Forecast
+                    </button>
+                </div>
+            </div>
+
+            <p id="forecastNote" class="admin-status">
+                Select a destination and generate the forecast.
+            </p>
+
+            <div id="forecastStats" class="forecast-stats"></div>
+
+            <section class="admin-panel">
+                <h3>Historical and Predicted Tourist Arrivals</h3>
+                <div class="chart-area">
+                    <canvas id="adminForecastChart"></canvas>
+                </div>
+            </section>
+
+            <h3 class="admin-section-title">Month-by-Month Forecast</h3>
+            <div id="forecastTable"></div>
+
+            <section class="admin-panel">
+                <h3>Forecast Model Accuracy</h3>
+                <div id="forecastAccuracy">
+                    Accuracy information will appear here.
+                </div>
+            </section>
+
+        </section>
+    </div>
+</main>
+
+<script src="js/admin.js"></script>
 </body>
 </html>
