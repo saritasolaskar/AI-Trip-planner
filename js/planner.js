@@ -6,9 +6,7 @@
 let curPlan = null;
 let pendingPlanForm = null;
 
-// =====================================
 // INITIALIZE TRIP PLANNER
-// =====================================
 
 function initPlanner() {
     const d = new Date();
@@ -30,9 +28,7 @@ function initPlanner() {
         .join('');
 }
 
-// =====================================
 // RESTORE VISITOR'S TRIP DETAILS
-// =====================================
 
 function restorePendingPlan() {
     if (!pendingPlanForm) return;
@@ -53,22 +49,17 @@ function restorePendingPlan() {
     });
 }
 
-// =====================================
 // GENERATE TRIP
-// =====================================
 
 async function submitPlan(e) {
     e.preventDefault();
 
-    // Only signed-in tourists can generate trips.
     if (!ME || ME.role !== 'user') {
-
         if (ME && ME.role === 'admin') {
             toast('Please use a tourist account to generate trips.');
             return;
         }
 
-        // Preserve all entered details before opening login.
         pendingPlanForm = {
             start: $('#pstart').value,
             destination: $('#pdest').value,
@@ -86,7 +77,6 @@ async function submitPlan(e) {
     }
 
     const out = $('#pout');
-
     out.innerHTML = `<div class="empty">${esc(t('loading'))}</div>`;
 
     const body = {
@@ -111,15 +101,11 @@ async function submitPlan(e) {
     renderPlan(r.data);
 }
 
-// =====================================
 // BUDGET DISPLAY
-// =====================================
 
 const money = v => v == null ? unav() : inr(v);
 
-// =====================================
 // DISPLAY GENERATED TRIP
-// =====================================
 
 function renderPlan(p) {
     curPlan = p;
@@ -207,7 +193,6 @@ function renderPlan(p) {
             <p>
                 ${esc(t('crowd_ai'))}:
                 ${p.crowd ? riskTag(p.crowd.risk_level, ' · ' + esc(p.crowd.period)) : unav()}
-                <span class="small">${esc(p.crowd_note || '')}</span>
             </p>
 
             <p>
@@ -308,8 +293,6 @@ function renderPlan(p) {
             ` : `
                 <p class="small">${unav()}</p>
             `}
-
-            <p class="small">${esc(p.stay.note)}</p>
         </div>
 
         <div class="panel">
@@ -351,12 +334,6 @@ function renderPlan(p) {
                 <p class="small">${esc(b.note)}</p>
             ` : ''}
 
-            <p class="small">
-                <b>${esc(t('estimate'))}.</b>
-                ${esc(t('plan_estimate_only'))}
-                ${esc(b.disclaimer)}
-            </p>
-
             ${p.savings.length ? `
                 <h4>${esc(t('plan_tips'))}</h4>
                 <ul class="facts">
@@ -364,30 +341,10 @@ function renderPlan(p) {
                 </ul>
             ` : ''}
         </div>
-
-        <div class="panel">
-            <h4>${esc(t('source'))}</h4>
-
-            <ul class="facts">
-                ${p.sources.map(s => `
-                    <li>
-                        ${s.url ? `
-                            <a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">
-                                ${esc(s.label)}
-                            </a>
-                        ` : esc(s.label)}
-
-                        ${s.fetched_at ? ' · ' + esc(fmtT(s.fetched_at)) : ''}
-                    </li>
-                `).join('')}
-            </ul>
-        </div>
     `;
 }
 
-// =====================================
 // OTHER PLANNER FUNCTIONS
-// =====================================
 
 const a_irctc = () =>
     `<a href="https://www.irctc.co.in" target="_blank" rel="noopener">IRCTC</a>`;
@@ -415,9 +372,7 @@ function resetPlan() {
     initPlanner();
 }
 
-// =====================================
 // PLANNER PAGE HOOK
-// =====================================
 
 HOOKS.planner = () => {
     if (!$('#pint').children.length) {
