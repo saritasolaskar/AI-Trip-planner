@@ -34,17 +34,33 @@ if(v)e.value=v
 }
 
 async function loadCrowd(){
-const m=+$('#xm').value||new Date().getMonth()+1;
-const r=await apiGet('/api/explore?month='+m);
-CROWD={};
-if(r)r.destinations.forEach(x=>CROWD[x.destination]=x);
+    const monthSelect = $('#xm');
+    const m = +((monthSelect && monthSelect.value) || 0)
+        || new Date().getMonth() + 1;
 
-// Hide the explanatory footer under Explore.
-$('#xnote').textContent='';
+    const r = await apiGet('/api/explore?month=' + m);
 
-renderExplore();
-if(curPage=='home')renderHome()
+    CROWD = {};
+
+    if (r && Array.isArray(r.destinations)) {
+        r.destinations.forEach(x => {
+            CROWD[x.destination] = x;
+        });
+    }
+
+    // Clear the explanatory footer only if the element exists.
+    const note = $('#xnote');
+    if (note) {
+        note.textContent = '';
+    }
+
+    renderExplore();
+
+    if (curPage === 'home') {
+        renderHome();
+    }
 }
+
 
 function dcard(d){
 const c=CROWD[d.id];

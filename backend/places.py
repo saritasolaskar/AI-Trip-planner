@@ -112,7 +112,7 @@ def _overpass(query):
                 res = request_json(
                     url,
                     data="data=" + urllib.parse.quote(query),
-                    timeout=40
+                    timeout=12
                 )
 
             except UpstreamError as e:
@@ -364,8 +364,9 @@ def get_places(
 
         return items
 
+    # v2 forces fresh results instead of reusing old cached records.
     key = (
-        f"places:{dest['id']}:"
+        f"places:v2:{dest['id']}:"
         f"{category}:{radius}"
     )
 
