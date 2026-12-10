@@ -3,7 +3,8 @@
   TourismSense AI - Travel Insights
 
   Weather:
-  Current weather + next 7 days.
+  Historical monthly weather for the selected destination
+  and planned travel month.
 
   Crowd:
   AI-based crowd risk for the selected destination
@@ -37,7 +38,7 @@ function setupInsightsDesign() {
             <h2>Travel Insights – Know Before You Go</h2>
 
             <p class="small">
-                Check the weather and expected crowd conditions
+                Check typical weather and expected crowd conditions
                 before planning your visit.
             </p>
 
@@ -58,7 +59,6 @@ function setupInsightsDesign() {
                 <div>
                     <label for="im">
                         Select your planned travel month
-                        (for crowd prediction)
                     </label>
 
                     <select id="im"></select>
@@ -73,15 +73,16 @@ function setupInsightsDesign() {
 
         <section class="insights-section">
 
-            <h3>🌤️ Weather forecast</h3>
+            <h3>🌤️ Expected weather</h3>
 
             <p class="small">
-                Current weather and forecast for the next 7 days.
+                Understand the typical weather conditions
+                at your destination during your selected month.
             </p>
 
             <div id="iweather">
                 <p class="small">
-                    Checking weather information...
+                    Checking historical weather information...
                 </p>
             </div>
 
@@ -129,12 +130,14 @@ function setupInsightsDesign() {
 
 
         <p class="src">
-            Weather: Open-Meteo.
+            Weather: Open-Meteo Historical Weather Archive.
             Crowd prediction: TourismSense AI historical tourism dataset.
+            Weather values are historical averages, not future forecasts.
             Crowd predictions are estimates, not live visitor counts.
         </p>
 
     `;
+
 
     // Add page-specific styling.
     if (!$('#insights-page-style')) {
@@ -187,10 +190,36 @@ function setupInsightsDesign() {
                 margin: 0.6rem 0;
             }
 
+            .monthly-weather-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+                gap: 12px;
+                margin: 14px 0;
+            }
+
+            .monthly-weather-item {
+                padding: 14px;
+                border: 1px solid var(--border, #e2e8f0);
+                border-radius: 10px;
+                background: var(--card, #fff);
+            }
+
+            .monthly-weather-item b {
+                display: block;
+                font-size: 1.35rem;
+                margin-bottom: 5px;
+            }
+
+            .monthly-weather-item span {
+                font-size: 0.85rem;
+                color: var(--muted, #64748b);
+            }
+
         `;
 
         document.head.appendChild(style);
     }
+
 
     // Populate destination dropdown.
     const destinationSelect = $('#id');
@@ -204,6 +233,7 @@ function setupInsightsDesign() {
         `).join('');
 
     }
+
 
     // Populate month dropdown.
     const monthSelect = $('#im');
@@ -222,6 +252,7 @@ function setupInsightsDesign() {
 
     }
 
+
     // Refresh insights when destination or month changes.
     destinationSelect?.addEventListener(
         'change',
@@ -238,7 +269,144 @@ function setupInsightsDesign() {
 
 
 // --------------------------------------------------
-// 2. MAIN INSIGHTS FUNCTION
+// 2. MONTHLY WEATHER DISPLAY
+// --------------------------------------------------
+
+async function monthlyWeatherInto(sel, id, month) {
+
+    const el = $(sel);
+
+    if (!el) return;
+
+    el.innerHTML = `
+        <p class="small">
+            Checking historical weather for the selected month...
+        </p>
+    `;
+
+    try {
+
+        const response = await apiGet(
+            `/api/weather?destination=${encodeURIComponent(id)}&month=${encodeURIComponent(month)}`
+        );
+
+        // Ignore the result if the page element has changed.
+        if ($(sel) !== el) return;
+
+        if (
+            !response ||
+            response.average_max_temp_c == null ||
+            response.average_min_temp_c == null
+        ) {
+            throw new Error(
+                response?.error ||
+                'Monthly weather information was not returned.'
+            );
+        }
+
+        const destination =
+            dest(id)?.name || id;
+
+        const monthName =
+            MON[Number(month) - 1] || 'Selected month';
+
+        const maxTemp =
+            Number(response.average_max_temp_c).toFixed(1);
+
+        const minTemp =
+            Number(response.average_min_temp_c).toFixed(1);
+
+        const rainfall =
+            response.average_rainfall_mm == null
+                ? 'Not available'
+                : `${Number(response.average_rainfall_mm).toFixed(1)} mm`;
+
+        const rainyDays =
+            response.rainy_days == null
+                ? 'Not available'
+                : response.rainy_days;
+
+        el.innerHTML = `
+
+            <div class="panel">
+
+                <div class="small">
+                    Typical weather in ${esc(destination)}
+                    during ${esc(monthName)}
+                </div>
+
+                <div class="monthly-weather-grid">
+
+                    <div class="monthly-weather-item">
+                        <b>${minTemp}°C – ${maxTemp}°C</b>
+                        <span>Average temperature range</span>
+                    </div>
+
+                    <div class="monthly-weather-item">
+                        <b>${esc(rainfall)}</b>
+                        <span>Average daily rainfall</span>
+                    </div>
+
+                    <div class="monthly-weather-item">
+                        <b>${esc(rainyDays)}</b>
+                        <span>Days with at least 1 mm rainfall across the historical data</span>
+                    </div>
+
+                    <div class="monthly-weather-item">
+                        <b>${esc(response.common_weather || 'Variable')}</b>
+                        <span>Most frequently recorded weather condition</span>
+                    </div>
+
+                </div>
+
+                <p class="small">
+                    Historical period analysed:
+                    ${esc(response.years_used || 'Previous years')}
+                </p>
+
+                <p class="small">
+                    ${esc(response.note || 'Historical monthly weather averages.')}
+                </p>
+
+                <p class="small">
+                    Source: ${esc(response.source || 'Open-Meteo')}
+                    ${response.stale ? ' · Previously cached data' : ''}
+                </p>
+
+            </div>
+
+        `;
+
+        return response;
+
+    } catch (error) {
+
+        console.error(
+            'Monthly weather error:',
+            error
+        );
+
+        if ($(sel) !== el) return;
+
+        el.innerHTML = `
+
+            <div class="demo">
+
+                Historical weather information is currently unavailable.
+
+                Please check your internet connection and try again.
+
+            </div>
+
+        `;
+
+        return null;
+    }
+}
+
+
+// --------------------------------------------------
+// 3. MAIN INSIGHTS FUNCTION
 // --------------------------------------------------
 
 async function renderInsights() {
@@ -294,14 +462,16 @@ async function renderInsights() {
     $('#itip').textContent =
         'Preparing your travel suggestion...';
 
+
     // Weather and crowd information load independently.
     await Promise.allSettled([
 
-        weatherInto('#iweather', id, 7),
+        monthlyWeatherInto('#iweather', id, month),
 
         crowdInto('#icrowd', id, month, true)
 
     ]);
+
 
     // Ignore results if another selection was made.
     if (requestNumber !== insightsRequestNumber) return;
@@ -309,7 +479,8 @@ async function renderInsights() {
 
 
 // --------------------------------------------------
-// 3. LOAD CROWD INFORMATION
+// 4. LOAD CROWD INFORMATION
+// Existing crowd-prediction functionality retained.
 // --------------------------------------------------
 
 async function crowdInto(sel, id, month, updateSuggestion = false) {
@@ -357,6 +528,7 @@ async function crowdInto(sel, id, month, updateSuggestion = false) {
 
         const destination =
             dest(id)?.name || id;
+
 
         // Probability bars.
         const probabilityHtml = [
@@ -532,7 +704,8 @@ async function crowdInto(sel, id, month, updateSuggestion = false) {
 
 
 // --------------------------------------------------
-// 4. TRAVEL SUGGESTION
+// 5. TRAVEL SUGGESTION
+// Existing functionality retained.
 // --------------------------------------------------
 
 function updateTravelSuggestion(risk, destination, month) {
@@ -604,7 +777,7 @@ function updateTravelSuggestion(risk, destination, month) {
 
 
 // --------------------------------------------------
-// 5. REGISTER INSIGHTS PAGE
+// 6. REGISTER INSIGHTS PAGE
 // --------------------------------------------------
 
 HOOKS.insights = renderInsights;

@@ -78,14 +78,46 @@ def destination(dest_id):
     return jsonify(dest_view(d)) if d else _err("Unknown destination.", 404)
 
 
+
 @bp.get("/api/weather")
 def weather_route():
     d, bad = _dest_or_404()
     if bad:
         return bad
 
+    selected_month = request.args.get("month")
+
+    try:
+        # If a month is selected, return historical monthly weather
+        if selected_month:
+            try:
+                month = int(selected_month)
+
+                if month < 1 or month > 12:
+                    return _err("Month must be between 1 and 12.", 400)
+
+            except ValueError:
+                return _err("Invalid month.", 400)
+
+            return jsonify(weather.get_monthly_climate(d, month))
+
+        # If no month is selected, keep the existing live 7-day forecast
+        return jsonify(weather.get_weather(d))
+
+    except UpstreamError as e:
+        return _err(
+            "Weather data is currently unavailable.",
+            502,
+            unavailable=True,
+            detail=str(e)
+        )
+    # Existing live-weather behaviour.
+    # Other pages that call /api/weather without a month
+    # will continue receiving the normal live forecast.
+
     try:
         return jsonify(weather.get_weather(d))
+
     except UpstreamError as e:
         return _err(
             "Weather data is currently unavailable.",
