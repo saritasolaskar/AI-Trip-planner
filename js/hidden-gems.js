@@ -61,6 +61,18 @@ async function hgLoad() {
     }
 }
 
+
+function hgShareClick(event) {
+    if (!ME) {
+        if (typeof openAccount === 'function') openAccount();
+        else if (typeof showAuth === 'function') showAuth('login');
+        return false;
+    }
+
+    return true;
+}
+
+
 async function hgSubmit(event) {
     event.preventDefault();
 
