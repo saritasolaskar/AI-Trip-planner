@@ -9,6 +9,7 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&amp;display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
+<link href="css/hidden-gems.css" rel="stylesheet">
 </head>
 
 <body>
@@ -390,6 +391,83 @@
  <h2 data-i18n="saved_title">Saved trips and favourites</h2>
  <div id="sout"></div>
 </section>
+
+/*hidden*/
+<!-- HIDDEN GEMS PAGE: insert this section inside <main>, before </main> -->
+<section class="pg" id="p-hidden-gems">
+  <div class="hero hg-intro">
+    <h1>Discover Hidden Gems</h1>
+    <p>Find beautiful places shared by travellers, or share a special place you have discovered.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Share a Hidden Gem</h2>
+    <p class="small">Sign in to share a place. Upload 1–5 JPG, PNG or WEBP photos (maximum 3 MB each).</p>
+    <form id="hgForm" onsubmit="hgSubmit(event)" enctype="multipart/form-data">
+      <div class="hg-form-grid">
+        <div class="hg-field">
+          <label for="hgPlaceName">Place name *</label>
+          <input id="hgPlaceName" name="place_name" required minlength="2" maxlength="100">
+        </div>
+        <div class="hg-field">
+          <label for="hgCategory">Category *</label>
+          <select id="hgCategory" name="category" required>
+            <option>Nature</option>
+            <option>Waterfall</option>
+            <option>Viewpoint</option>
+            <option>Beach</option>
+            <option>Historical</option>
+            <option>Religious</option>
+            <option>Adventure</option>
+            <option>Village</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="hg-field hg-field-full">
+          <label for="hgAddress">Address or location *</label>
+          <input id="hgAddress" name="address" required minlength="3" maxlength="250"
+                 placeholder="Village, taluka, district, state">
+        </div>
+        <div class="hg-field hg-field-full">
+          <label for="hgMapLink">Google Maps link (optional)</label>
+          <input id="hgMapLink" name="map_link" type="url" maxlength="500"
+                 placeholder="https://maps.google.com/...">
+        </div>
+        <div class="hg-field hg-field-full">
+          <label for="hgDescription">Description *</label>
+          <textarea id="hgDescription" name="description" required minlength="10" maxlength="1200"
+                    placeholder="Describe the place and how to reach it..."></textarea>
+        </div>
+        <div class="hg-field hg-field-full">
+          <label for="hgWhyVisit">Why is it worth visiting? *</label>
+          <textarea id="hgWhyVisit" name="why_visit" required minlength="5" maxlength="500"
+                    placeholder="Tell other travellers what makes this place special..."></textarea>
+        </div>
+        <div class="hg-field hg-field-full">
+          <label for="hgPhotos">Photos *</label>
+          <input id="hgPhotos" name="photos" type="file" accept="image/jpeg,image/png,image/webp"
+                 multiple required>
+          <small class="hg-hint">Choose up to 5 photos. Each photo must be 3 MB or smaller.</small>
+        </div>
+      </div>
+      <p><button class="btn" type="submit">Share Hidden Gem</button></p>
+    </form>
+  </div>
+
+  <div class="row hg-toolbar">
+    <input id="hgSearch" type="search" placeholder="Search by place, location or category"
+           onkeydown="if(event.key==='Enter')hgSearch()">
+    <button class="btn alt" type="button" onclick="hgSearch()">Search</button>
+    <button class="btn alt" type="button" onclick="document.getElementById('hgSearch').value='';hgLoad()">Clear</button>
+  </div>
+
+  <h2>Places shared by travellers</h2>
+  <div class="hg-grid" id="hgGrid">
+    <div class="empty">Loading Hidden Gems…</div>
+  </div>
+</section>
+
+/*hidden end*/
 
 </main>
 
