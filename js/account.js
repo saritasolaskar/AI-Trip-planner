@@ -82,66 +82,80 @@ function renderUserDashboard() {
     const places = SERVER.places || [];
 
     // Summary counts
-    $('#tripCount').textContent = trips.length;
-    $('#destinationCount').textContent = destinations.length;
-    $('#placeCount').textContent = places.length;
+    if ($('#tripCount')) {
+        $('#tripCount').textContent = trips.length;
+    }
+
+    if ($('#destinationCount')) {
+        $('#destinationCount').textContent = destinations.length;
+    }
+
+    if ($('#placeCount')) {
+        $('#placeCount').textContent = places.length;
+    }
 
     // Planned trips
-    $('#userTrips').innerHTML = trips.length
-        ? trips.map(trip => `
-            <div class="panel">
-                <h3>${esc(trip.title || 'My Trip')}</h3>
-
-                <p class="small">
-                    Saved on: ${esc(fmtT(trip.created_at))}
-                </p>
-
-                <button
-                    class="btn sm"
-                    onclick="openTrip(${Number(trip.id)})">
-                    View Trip
-                </button>
-            </div>
-        `).join('')
-        : `
-            <div class="empty">
-                You have not saved any trips yet.
-            </div>
-        `;
-
-    // Saved destinations
-    $('#userDestinations').innerHTML = destinations.length
-        ? destinations.map(id => {
-            const d = dest(id);
-
-            return `
+    if ($('#userTrips')) {
+        $('#userTrips').innerHTML = trips.length
+            ? trips.map(trip => `
                 <div class="panel">
-                    <b>${esc(d ? d.name : id)}</b>
+                    <h3>${esc(trip.title || 'My Trip')}</h3>
+
+                    <p class="small">
+                        Saved on: ${esc(fmtT(trip.created_at))}
+                    </p>
+
+                    <button
+                        class="btn sm"
+                        onclick="openTrip(${Number(trip.id)})">
+                        View Trip
+                    </button>
+                </div>
+            `).join('')
+            : `
+                <div class="empty">
+                    You have not saved any trips yet.
                 </div>
             `;
-        }).join('')
-        : `
-            <div class="empty">
-                You have not saved any destinations yet.
-            </div>
-        `;
+    }
+
+    // Saved destinations
+    if ($('#userDestinations')) {
+        $('#userDestinations').innerHTML = destinations.length
+            ? destinations.map(id => {
+                const d = dest(id);
+
+                return `
+                    <div class="panel">
+                        <b>${esc(d ? d.name : id)}</b>
+                    </div>
+                `;
+            }).join('')
+            : `
+                <div class="empty">
+                    You have not saved any destinations yet.
+                </div>
+            `;
+    }
 
     // Saved hotels and other places
-    $('#userPlaces').innerHTML = places.length
-        ? places.map(place => `
-            <div class="panel">
-                <b>${esc(place.name || place.place_key || 'Saved place')}</b>
+    if ($('#userPlaces')) {
+        $('#userPlaces').innerHTML = places.length
+            ? places.map(place => `
+                <div class="panel">
+                    <b>${esc(place.name || place.place_key || 'Saved place')}</b>
 
-                <p class="small">
-                    ${esc(place.category || 'Saved place')}
-                </p>
-            </div>
-        `).join('')
-        : `
-            <div class="empty">
-                You have not saved any places yet.
-            </div>
-        `;
+                    <p class="small">
+                        ${esc(place.category || 'Saved place')}
+                    </p>
+                </div>
+            `).join('')
+            : `
+                <div class="empty">
+                    You have not saved any places yet.
+                </div>
+            `;
+    }
 }
 
 HOOKS.userdash = renderUserDashboard;
@@ -258,8 +272,8 @@ async function submitAuth(e, mode) {
 
     toast('✓ ' + ME.name);
 
-    // Open personal Tourist Dashboard.
-    go('userdash');
+    // After tourist login, open the normal Home page.
+    go('home');
 }
 
 // =====================================

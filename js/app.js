@@ -1,7 +1,7 @@
 
 /* app.js: start-up.
    Loads real destinations, restores the login session,
-   and opens the correct dashboard based on user role.
+   and opens the correct page based on user role.
    AI Assistant has been removed.
 */
 
@@ -47,19 +47,15 @@
     // Load destinations
     await loadDestinations();
 
-    // =================================
-    // RESTORE DASHBOARD BASED ON ROLE
-    // =================================
-
     // Admin: open separate Admin Dashboard
     if (ME && ME.role === 'admin') {
         window.location.replace('/admin');
         return;
     }
 
-    // Tourist: open Tourist Dashboard
+    // Tourist: open normal Home page
     if (ME && ME.role === 'user') {
-        go('userdash');
+        go('home');
         return;
     }
 
