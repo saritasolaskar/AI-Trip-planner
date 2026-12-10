@@ -502,11 +502,35 @@ def status():
 # CROWD ESTIMATION
 # =========================================================
 
+
 def crowd_estimate(site_id, month):
     row = latest_row(site_id, month)
 
     if row is None:
         return None
+
+    # Get infrastructure readiness from the existing ML model.
+    # This uses the latest historical dataset profile for this month.
+    model_result = predict_row(row)
+
+    readiness_score = round(
+        max(0, min(100, float(model_result["readiness_score"]))),
+        1
+    )
+
+    infrastructure = {
+        "readiness_score": readiness_score,
+        "status": (
+            "Good" if readiness_score >= 75
+            else "Moderate" if readiness_score >= 50
+            else "Needs Improvement"
+        ),
+        "note": (
+            "Estimated using six infrastructure indicators from "
+            "the available historical destination dataset profile. "
+            "This is not a live infrastructure inspection."
+        )
+    }
 
     fr = forecast_row(
         site_id,
@@ -527,11 +551,9 @@ def crowd_estimate(site_id, month):
         source = "forecast"
 
     else:
-        p = predict_row(row)
-
-        probs = p["risk_probabilities"]
-        level = p["risk_level"]
-        arrivals = p["predicted_arrivals"]
+        probs = model_result["risk_probabilities"]
+        level = model_result["risk_level"]
+        arrivals = model_result["predicted_arrivals"]
 
         period = f"{MONTHS[month - 1]} {int(row['year'])}"
         source = "latest-data"
@@ -549,9 +571,9 @@ def crowd_estimate(site_id, month):
         "profile": {
             "name": row["destination_name"],
             "type": row["destination_type"]
-        }
+        },
+        "infrastructure": infrastructure
     }
-
 
 @app.route("/api/crowd")
 def crowd():
