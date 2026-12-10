@@ -105,7 +105,7 @@ app.secret_key = C.secret_key()
 app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_HTTPONLY=True,
-    MAX_CONTENT_LENGTH=20 * 512 * 1024
+    MAX_CONTENT_LENGTH=20 * 1024 * 1024
 )
 
 
