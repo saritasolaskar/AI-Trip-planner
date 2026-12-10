@@ -1,8 +1,10 @@
 
-/* admin.js
-   Admin authentication, Tourism Management Dashboard
-   and Tourism Demand Forecast.
-*/
+/* =========================================================
+   TourismSense AI - ADMIN.JS
+   Admin authentication
+   Tourism Management Dashboard
+   Tourism Demand Forecast
+========================================================= */
 
 const $ = selector => document.querySelector(selector);
 
@@ -12,10 +14,13 @@ let forecastChart = null;
 
 let adminDestinations = [];
 
+let dashboardRequest = 0;
+let forecastRequest = 0;
 
-/* =========================================
-   API
-========================================= */
+
+/* =========================================================
+   API HELPERS
+========================================================= */
 
 async function apiRequest(url, options = {}) {
     const response = await fetch(url, {
@@ -37,6 +42,8 @@ async function apiRequest(url, options = {}) {
 
 function showMessage(message, isError = false) {
     const el = $("#message");
+
+    if (!el) return;
 
     el.textContent = message;
     el.className = isError
@@ -61,9 +68,9 @@ function escapeHTML(value) {
 }
 
 
-/* =========================================
+/* =========================================================
    ADMIN AUTHENTICATION
-========================================= */
+========================================================= */
 
 async function checkAdmin() {
     try {
@@ -75,17 +82,22 @@ async function checkAdmin() {
                 "Please sign in with your administrator account first.",
                 true
             );
+
+            setTimeout(() => {
+                window.location.replace("/");
+            }, 1800);
+
             return;
         }
 
         if (user.role !== "admin") {
             showMessage(
-                "Access denied. This page is only available to administrators.",
+                "Access denied. Only administrators can open this dashboard.",
                 true
             );
 
             setTimeout(() => {
-                window.location.href = "/";
+                window.location.replace("/");
             }, 1800);
 
             return;
@@ -97,20 +109,31 @@ async function checkAdmin() {
         $("#adminContent").hidden = false;
 
         await loadDestinations();
-        await loadDashboard();
+
+        // Open the requested admin section.
+        const requestedPage =
+            location.hash === "#forecast"
+                ? "forecast"
+                : "management";
+
+        showAdminPage(requestedPage);
 
     } catch (error) {
         showMessage(
             error.message + " — Please sign in again.",
             true
         );
+
+        setTimeout(() => {
+            window.location.replace("/");
+        }, 2500);
     }
 }
 
 
-/* =========================================
+/* =========================================================
    ADMIN NAVIGATION
-========================================= */
+========================================================= */
 
 function showAdminPage(page) {
     if (!["management", "forecast"].includes(page)) {
@@ -131,6 +154,17 @@ function showAdminPage(page) {
         );
     });
 
+    // Keep the selected section in the URL.
+    const newHash = page === "forecast" ? "#forecast" : "";
+
+    if (location.hash !== newHash) {
+        history.replaceState(
+            null,
+            "",
+            location.pathname + newHash
+        );
+    }
+
     if (page === "management") {
         loadDashboard();
     }
@@ -141,9 +175,9 @@ function showAdminPage(page) {
 }
 
 
-/* =========================================
+/* =========================================================
    LOAD DESTINATIONS
-========================================= */
+========================================================= */
 
 async function loadDestinations() {
     const result = await apiRequest("/api/destinations");
@@ -151,6 +185,8 @@ async function loadDestinations() {
     adminDestinations = result.destinations || [];
 
     const select = $("#forecastDestination");
+
+    if (!select) return;
 
     select.innerHTML =
         '<option value="all">All Destinations</option>' +
@@ -162,11 +198,13 @@ async function loadDestinations() {
 }
 
 
-/* =========================================
+/* =========================================================
    TOURISM MANAGEMENT DASHBOARD
-========================================= */
+========================================================= */
 
 async function loadDashboard() {
+    const requestId = ++dashboardRequest;
+
     showMessage("Loading Tourism Management Dashboard...");
 
     try {
@@ -175,6 +213,9 @@ async function loadDashboard() {
             apiRequest("/api/admin/users"),
             apiRequest("/api/dashboard?destination=all&months=12")
         ]);
+
+        // Ignore an older request if a newer one was started.
+        if (requestId !== dashboardRequest) return;
 
         $("#totalUsers").textContent =
             numberFormat(overview.total_users);
@@ -195,26 +236,34 @@ async function loadDashboard() {
             numberFormat(overview.total_reviews);
 
         renderUsers(userData.users || []);
+
         renderManagementCharts(tourismData);
 
-        showMessage("Tourism Management Dashboard loaded successfully.");
+        showMessage(
+            "Tourism Management Dashboard loaded successfully."
+        );
 
     } catch (error) {
+        if (requestId !== dashboardRequest) return;
+
         showMessage(error.message, true);
     }
 }
 
 
-/* =========================================
+/* =========================================================
    USER MANAGEMENT TABLE
-========================================= */
+========================================================= */
 
 function renderUsers(users) {
     const table = $("#usersTable");
 
+    if (!table) return;
+
     if (!users.length) {
         table.innerHTML =
             '<tr><td colspan="5">No registered users found.</td></tr>';
+
         return;
     }
 
@@ -234,9 +283,9 @@ function renderUsers(users) {
 }
 
 
-/* =========================================
+/* =========================================================
    MANAGEMENT DASHBOARD CHARTS
-========================================= */
+========================================================= */
 
 function renderManagementCharts(data) {
     const months = data.months || [];
@@ -259,13 +308,16 @@ function renderManagementCharts(data) {
     if (typeof Chart === "undefined") {
         $("#managementNote").textContent +=
             " Charts could not load because the chart library is unavailable.";
+
         return;
     }
 
     arrivalsChart = new Chart($("#adminArrivalsChart"), {
         type: "line",
+
         data: {
             labels: months,
+
             datasets: [{
                 label: "Tourist arrivals (dataset profile)",
                 data: arrivals,
@@ -275,6 +327,7 @@ function renderManagementCharts(data) {
                 tension: 0.3
             }]
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: false
@@ -283,16 +336,19 @@ function renderManagementCharts(data) {
 
     destinationChart = new Chart($("#adminDestinationChart"), {
         type: "bar",
+
         data: {
             labels: destinations.map(item => {
                 const found = adminDestinations.find(
-                    d => d.id === item.destination
+                    destination =>
+                        destination.id === item.destination
                 );
 
                 return found
                     ? found.name
                     : item.destination;
             }),
+
             datasets: [{
                 label: "AI-predicted visitors",
                 data: destinations.map(
@@ -301,6 +357,7 @@ function renderManagementCharts(data) {
                 backgroundColor: "#0f9d9a"
             }]
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -310,9 +367,9 @@ function renderManagementCharts(data) {
 }
 
 
-/* =========================================
+/* =========================================================
    TOURISM DEMAND FORECAST
-========================================= */
+========================================================= */
 
 function forecastNumber(value) {
     return Number(value || 0).toLocaleString("en-IN");
@@ -344,6 +401,7 @@ function showForecastError(message) {
     clearForecastChart();
 
     $("#forecastNote").textContent = message;
+
     $("#forecastStats").innerHTML = `
         <div class="forecast-card">
             <strong>Forecast unavailable</strong>
@@ -356,14 +414,24 @@ function showForecastError(message) {
 }
 
 
+/* =========================================================
+   LOAD FORECAST DATA
+========================================================= */
+
 async function loadForecast() {
+    const requestId = ++forecastRequest;
+
     const destination = $("#forecastDestination").value;
     const months = Number($("#forecastMonths").value);
 
-    $("#forecastNote").textContent = "Generating tourism demand forecast...";
+    $("#forecastNote").textContent =
+        "Generating tourism demand forecast...";
+
     $("#forecastStats").innerHTML = "";
     $("#forecastTable").innerHTML = "";
-    $("#forecastAccuracy").innerHTML = "Loading model accuracy...";
+
+    $("#forecastAccuracy").innerHTML =
+        "Loading model accuracy...";
 
     clearForecastChart();
 
@@ -375,25 +443,32 @@ async function loadForecast() {
             encodeURIComponent(months)
         );
 
+        if (requestId !== forecastRequest) return;
+
         if (
             !result ||
             !Array.isArray(result.forecast) ||
             !result.summary
         ) {
-            throw new Error("The forecast response is incomplete.");
+            throw new Error(
+                result.error ||
+                "The forecast response is incomplete."
+            );
         }
 
         renderForecast(result, destination, months);
 
     } catch (error) {
+        if (requestId !== forecastRequest) return;
+
         showForecastError(error.message);
     }
 }
 
 
-/* =========================================
+/* =========================================================
    FORECAST SUMMARY
-========================================= */
+========================================================= */
 
 function renderForecast(data, destination, months) {
     const forecast = data.forecast.filter(item => item.upcoming);
@@ -403,6 +478,7 @@ function renderForecast(data, destination, months) {
         showForecastError(
             "No upcoming forecast months were returned."
         );
+
         return;
     }
 
@@ -464,18 +540,24 @@ function renderForecast(data, destination, months) {
     `;
 
     $("#forecastNote").textContent =
-        "Forecast generated successfully. Values are AI estimates based on the available tourism data.";
-
+        data.note
+            ? "Forecast generated. " + data.note
+            : "Forecast generated successfully. Values are AI estimates based on the available tourism data.";
 
     renderForecastChart(data, forecast);
-    renderForecastMonths(forecast, isSingleDestination);
+
+    renderForecastMonths(
+        forecast,
+        isSingleDestination
+    );
+
     renderForecastAccuracy(data.accuracy || {});
 }
 
 
-/* =========================================
+/* =========================================================
    FORECAST CHART
-========================================= */
+========================================================= */
 
 function renderForecastChart(data, upcoming) {
     const history = data.history || {
@@ -516,13 +598,16 @@ function renderForecastChart(data, upcoming) {
     if (typeof Chart === "undefined") {
         $("#forecastNote").textContent +=
             " Chart library is unavailable; summary and monthly results remain visible.";
+
         return;
     }
 
     forecastChart = new Chart($("#adminForecastChart"), {
         type: "line",
+
         data: {
             labels,
+
             datasets: [
                 {
                     label: "Historical visitors",
@@ -534,6 +619,7 @@ function renderForecastChart(data, upcoming) {
                     borderWidth: 3,
                     tension: 0.3
                 },
+
                 {
                     label: "AI predicted visitors",
                     data: predictedLine,
@@ -543,6 +629,7 @@ function renderForecastChart(data, upcoming) {
                     borderWidth: 3,
                     tension: 0.3
                 },
+
                 {
                     label: "Lower possible range",
                     data: lowLine,
@@ -551,6 +638,7 @@ function renderForecastChart(data, upcoming) {
                     pointRadius: 0,
                     fill: "+1"
                 },
+
                 {
                     label: "Upper possible range",
                     data: highLine,
@@ -561,13 +649,16 @@ function renderForecastChart(data, upcoming) {
                 }
             ]
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: false,
+
             interaction: {
                 mode: "index",
                 intersect: false
             },
+
             plugins: {
                 tooltip: {
                     callbacks: {
@@ -578,14 +669,17 @@ function renderForecastChart(data, upcoming) {
                     }
                 }
             },
+
             scales: {
                 y: {
                     beginAtZero: true,
+
                     title: {
                         display: true,
                         text: "Number of visitors"
                     }
                 },
+
                 x: {
                     title: {
                         display: true,
@@ -598,9 +692,9 @@ function renderForecastChart(data, upcoming) {
 }
 
 
-/* =========================================
+/* =========================================================
    MONTH-BY-MONTH FORECAST TABLE
-========================================= */
+========================================================= */
 
 function renderForecastMonths(forecast, singleDestination) {
     $("#forecastTable").innerHTML = forecast.map(item => {
@@ -622,6 +716,7 @@ function renderForecastMonths(forecast, singleDestination) {
             <article class="forecast-month">
                 <div>
                     <strong>${escapeHTML(item.label)}</strong>
+
                     <span>
                         ${forecastNumber(item.predicted_arrivals)}
                         expected visitors
@@ -634,6 +729,7 @@ function renderForecastMonths(forecast, singleDestination) {
                         ${forecastNumber(item.low)}
                         – ${forecastNumber(item.high)}
                     </div>
+
                     <div class="admin-muted">
                         ${riskText}
                     </div>
@@ -644,9 +740,9 @@ function renderForecastMonths(forecast, singleDestination) {
 }
 
 
-/* =========================================
+/* =========================================================
    FORECAST MODEL ACCURACY
-========================================= */
+========================================================= */
 
 function renderForecastAccuracy(data) {
     const byYear = data.by_year_ahead || data;
@@ -663,6 +759,7 @@ function renderForecastAccuracy(data) {
                 Historical model accuracy information is unavailable.
             </p>
         `;
+
         return;
     }
 
@@ -685,6 +782,7 @@ function renderForecastAccuracy(data) {
                         <th>Test Records</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     ${records.map(item => {
                         const d = item.data;
@@ -722,9 +820,9 @@ function renderForecastAccuracy(data) {
 }
 
 
-/* =========================================
+/* =========================================================
    LOGOUT
-========================================= */
+========================================================= */
 
 async function logout() {
     try {
@@ -732,7 +830,7 @@ async function logout() {
             method: "POST"
         });
 
-        window.location.href = "/";
+        window.location.replace("/");
 
     } catch (error) {
         showMessage(error.message, true);
@@ -740,16 +838,19 @@ async function logout() {
 }
 
 
-/* =========================================
+/* =========================================================
    EVENT LISTENERS
-========================================= */
+========================================================= */
 
+// Admin navigation buttons.
 document.querySelectorAll(".admin-nav button").forEach(button => {
     button.addEventListener("click", () => {
         showAdminPage(button.dataset.page);
     });
 });
 
+
+// Refresh currently open dashboard.
 $("#refreshBtn").addEventListener("click", () => {
     const activePage = document.querySelector(
         ".admin-nav button.active"
@@ -762,14 +863,46 @@ $("#refreshBtn").addEventListener("click", () => {
     }
 });
 
-$("#forecastRefresh").addEventListener("click", loadForecast);
-$("#forecastDestination").addEventListener("change", loadForecast);
-$("#forecastMonths").addEventListener("change", loadForecast);
-$("#logoutBtn").addEventListener("click", logout);
+
+// Forecast controls.
+$("#forecastRefresh").addEventListener(
+    "click",
+    loadForecast
+);
+
+$("#forecastDestination").addEventListener(
+    "change",
+    loadForecast
+);
+
+$("#forecastMonths").addEventListener(
+    "change",
+    loadForecast
+);
 
 
-/* =========================================
-   START
-========================================= */
+// Logout.
+$("#logoutBtn").addEventListener(
+    "click",
+    logout
+);
+
+
+// Browser back/forward hash navigation.
+window.addEventListener("hashchange", () => {
+    if ($("#adminContent")?.hidden === false) {
+        const page =
+            location.hash === "#forecast"
+                ? "forecast"
+                : "management";
+
+        showAdminPage(page);
+    }
+});
+
+
+/* =========================================================
+   START ADMIN DASHBOARD
+========================================================= */
 
 checkAdmin();
