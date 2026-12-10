@@ -68,7 +68,6 @@ function setupInsightsDesign() {
 
         </div>
 
-
         <!-- WEATHER SECTION -->
 
         <section class="insights-section">
@@ -87,7 +86,6 @@ function setupInsightsDesign() {
             </div>
 
         </section>
-
 
         <!-- CROWD SECTION -->
 
@@ -109,7 +107,6 @@ function setupInsightsDesign() {
 
         </section>
 
-
         <!-- TRAVEL SUGGESTION -->
 
         <section class="insights-section">
@@ -128,7 +125,6 @@ function setupInsightsDesign() {
 
         </section>
 
-
         <p class="src">
             Weather: Open-Meteo Historical Weather Archive.
             Crowd prediction: TourismSense AI historical tourism dataset.
@@ -139,7 +135,7 @@ function setupInsightsDesign() {
     `;
 
 
-    // Add page-specific styling.
+    // Page-specific styling.
     if (!$('#insights-page-style')) {
 
         const style = document.createElement('style');
@@ -177,17 +173,44 @@ function setupInsightsDesign() {
                 line-height: 1.7;
             }
 
-            .insight-risk {
-                margin: 0.6rem 0;
-                font-size: 1.05rem;
+            .insight-risk-result {
+                margin-top: 14px;
+                padding: 18px;
+                border-radius: 12px;
+                background: var(--card, #fff);
+                border: 1px solid var(--border, #e2e8f0);
             }
 
-            .insight-probabilities {
-                margin-top: 1rem;
+            .insight-risk-heading {
+                display: block;
+                font-size: 0.95rem;
+                margin-bottom: 12px;
+                color: var(--muted, #64748b);
             }
 
-            .insight-probabilities .xrow {
-                margin: 0.6rem 0;
+            .insight-risk-value {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 14px;
+            }
+
+            .insight-risk-value > * {
+                font-size: 1.5rem !important;
+                font-weight: 900 !important;
+                padding: 9px 16px !important;
+            }
+
+            .insight-risk-percent {
+                font-size: 2rem;
+                font-weight: 900;
+                line-height: 1.2;
+            }
+
+            .insight-risk-explanation {
+                margin-top: 12px;
+                font-size: 0.88rem;
+                color: var(--muted, #64748b);
             }
 
             .monthly-weather-grid {
@@ -290,7 +313,6 @@ async function monthlyWeatherInto(sel, id, month) {
             `/api/weather?destination=${encodeURIComponent(id)}&month=${encodeURIComponent(month)}`
         );
 
-        // Ignore the result if the page element has changed.
         if ($(sel) !== el) return;
 
         if (
@@ -452,7 +474,6 @@ async function renderInsights() {
 
     const requestNumber = ++insightsRequestNumber;
 
-    // Show loading messages.
     $('#icrowd').innerHTML = `
         <p class="small">
             Checking expected crowd conditions...
@@ -463,7 +484,6 @@ async function renderInsights() {
         'Preparing your travel suggestion...';
 
 
-    // Weather and crowd information load independently.
     await Promise.allSettled([
 
         monthlyWeatherInto('#iweather', id, month),
@@ -473,14 +493,12 @@ async function renderInsights() {
     ]);
 
 
-    // Ignore results if another selection was made.
     if (requestNumber !== insightsRequestNumber) return;
 }
 
 
 // --------------------------------------------------
 // 4. LOAD CROWD INFORMATION
-// Existing crowd-prediction functionality retained.
 // --------------------------------------------------
 
 async function crowdInto(sel, id, month, updateSuggestion = false) {
@@ -513,7 +531,6 @@ async function crowdInto(sel, id, month, updateSuggestion = false) {
 
         }
 
-        // Do not update a section that has been replaced.
         if ($(sel) !== el) return;
 
         const estimate = response.estimate;
@@ -530,54 +547,19 @@ async function crowdInto(sel, id, month, updateSuggestion = false) {
             dest(id)?.name || id;
 
 
-        // Probability bars.
-        const probabilityHtml = [
-            'Low',
-            'Medium',
-            'High'
-        ].map(level => {
-
-            const probability = Math.max(
-                0,
-                Math.min(
-                    100,
-                    Math.round(
-                        Number(probabilities[level] || 0) * 100
-                    )
+        // Get the probability belonging to the final predicted level.
+        const riskProbability = Math.max(
+            0,
+            Math.min(
+                100,
+                Math.round(
+                    Number(probabilities[risk] || 0) * 100
                 )
-            );
-
-            return `
-
-                <div class="xrow">
-
-                    <span class="xn">
-                        ${esc(level)}
-                    </span>
-
-                    <span class="xb">
-
-                        <i
-                            style="
-                                width:${probability}%;
-                                background:${RISKC[level] || '#64748b'};
-                            "
-                        ></i>
-
-                    </span>
-
-                    <span class="xv">
-                        ${probability}%
-                    </span>
-
-                </div>
-
-            `;
-
-        }).join('');
+            )
+        );
 
 
-        // Display live data only if it actually exists.
+        // Display live information only when actual live data exists.
         const liveHtml =
             response.live_available && response.live
                 ? `
@@ -601,17 +583,10 @@ async function crowdInto(sel, id, month, updateSuggestion = false) {
                     </div>
 
                 `
-                : `
-
-                    <div class="demo">
-                        Live visitor counts are currently unavailable.
-                        The following result is an AI-based estimate.
-                    </div>
-
-                `;
+                : '';
 
 
-        // Show the AI crowd prediction.
+        // Display the predicted crowd level with its probability.
         el.innerHTML = `
 
             ${liveHtml}
@@ -622,21 +597,26 @@ async function crowdInto(sel, id, month, updateSuggestion = false) {
                     ${esc(destination)} · ${esc(monthName)}
                 </div>
 
-                <div class="insight-risk">
+                <div class="insight-risk-result">
 
-                    <b>Expected crowd level:</b>
+                    <span class="insight-risk-heading">
+                        Expected crowd level
+                    </span>
 
-                    ${riskTag(risk)}
+                    <div class="insight-risk-value">
 
-                </div>
+                        ${riskTag(risk)}
 
-                <p class="small">
-                    Estimated crowd-risk probabilities:
-                </p>
+                        <strong class="insight-risk-percent">
+                            ${riskProbability}%
+                        </strong>
 
-                <div class="insight-probabilities">
+                    </div>
 
-                    ${probabilityHtml}
+                    <p class="insight-risk-explanation">
+                        Estimated probability of ${esc(risk)} crowd:
+                        ${riskProbability}%
+                    </p>
 
                 </div>
 
@@ -705,7 +685,6 @@ async function crowdInto(sel, id, month, updateSuggestion = false) {
 
 // --------------------------------------------------
 // 5. TRAVEL SUGGESTION
-// Existing functionality retained.
 // --------------------------------------------------
 
 function updateTravelSuggestion(risk, destination, month) {
