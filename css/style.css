@@ -1202,3 +1202,85 @@ footer {
  }
 
 }
+/*add css*/
+
+/* =========================================================
+   EXPLORE PAGE — IMPROVED SPACING AND READABILITY
+========================================================= */
+
+/* Add more space below the Explore destinations heading */
+#p-explore > h2 {
+    margin-bottom: 1.6rem;
+}
+
+/* Give Month, Search, Category and Sort more breathing room */
+#p-explore .row {
+    gap: 1.1rem;
+    margin-top: 1rem;
+    margin-bottom: 1.8rem;
+}
+
+/* Make each filter field wider */
+#p-explore .row > div {
+    min-width: 190px;
+}
+
+/* Make filter labels easier to read */
+#p-explore label {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: .45rem;
+}
+
+/* Increase the size of the Month, Search, Category and Sort fields */
+#p-explore input,
+#p-explore select {
+    min-height: 50px;
+    padding: .8rem 1rem;
+    font-size: 1rem;
+    border-radius: 11px;
+}
+
+/* Improve spacing inside destination cards */
+#p-explore .card .bd {
+    padding: 1.2rem;
+    gap: .65rem;
+}
+
+/* Make destination names more prominent */
+#p-explore .card .bd h3 {
+    font-size: 1.15rem;
+    line-height: 1.4;
+    margin-bottom: .2rem;
+}
+
+/* Make destination descriptions easier to read */
+#p-explore .card .bd .small {
+    font-size: .95rem;
+    line-height: 1.65;
+}
+
+/* Make category tags slightly larger */
+#p-explore .card .tag {
+    font-size: .82rem;
+    padding: .2rem .7rem;
+}
+
+/* Improve mobile spacing */
+@media (max-width: 600px) {
+    #p-explore > h2 {
+        margin-bottom: 1.2rem;
+    }
+
+    #p-explore .row {
+        gap: .9rem;
+    }
+
+    #p-explore .row > div {
+        min-width: 100%;
+    }
+
+    #p-explore .card .bd {
+        padding: 1rem;
+    }
+}
