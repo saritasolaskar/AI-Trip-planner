@@ -105,7 +105,7 @@ app.secret_key = C.secret_key()
 app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_HTTPONLY=True,
-    MAX_CONTENT_LENGTH=512 * 1024
+    MAX_CONTENT_LENGTH=20 * 512 * 1024
 )
 
 
@@ -1323,8 +1323,13 @@ def dashboard():
 # REGISTER BLUEPRINTS
 # =========================================================
 
-from backend import routes_ai, routes_data, routes_user, routes_admin  # noqa: E402
-
+from backend import (
+    routes_ai,
+    routes_data,
+    routes_user,
+    routes_admin,
+    routes_hidden_gems
+)
 routes_ai.init({
     "crowd": crowd_estimate,
     "live": lambda dest_id: db.latest_live_crowd(
@@ -1339,7 +1344,7 @@ app.register_blueprint(routes_ai.bp)
 
 # NEW: ADMIN-ONLY API ROUTES
 app.register_blueprint(routes_admin.bp)
-
+app.register_blueprint(routes_hidden_gems.bp)
 
 # =========================================================
 # START FLASK SERVER
