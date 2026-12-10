@@ -1,7 +1,7 @@
 
 /* app.js: start-up.
-   Loads real destinations, signs the user in if a session exists,
-   and opens the right page.
+   Loads real destinations, restores the login session,
+   and opens the correct dashboard based on user role.
    AI Assistant has been removed.
 */
 
@@ -41,15 +41,38 @@
         o.textContent = t('offline_banner');
     }
 
-    // Restore login session and load destinations
+    // Restore login session
     await refreshMe();
+
+    // Load destinations
     await loadDestinations();
 
-    // Open the requested page
+    // =================================
+    // RESTORE DASHBOARD BASED ON ROLE
+    // =================================
+
+    // Admin: open separate Admin Dashboard
+    if (ME && ME.role === 'admin') {
+        window.location.replace('/admin');
+        return;
+    }
+
+    // Tourist: open Tourist Dashboard
+    if (ME && ME.role === 'user') {
+        go('userdash');
+        return;
+    }
+
+    // Not signed in: open public page only
     const want = (location.hash || '#home').slice(1);
 
+    const publicPages = PAGES.filter(p =>
+        p[0] !== 'userdash' &&
+        p[0] !== 'dash'
+    );
+
     go(
-        PAGES.some(p => p[0] == want)
+        publicPages.some(p => p[0] === want)
             ? want
             : 'home'
     );
