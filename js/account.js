@@ -15,6 +15,7 @@ async function refreshMe() {
     }
 
     updateAcct();
+    buildNav();
 }
 
 function updateAcct() {
@@ -46,6 +47,26 @@ function openAccount() {
         showAuth('login');
     }
 }
+
+// =====================================
+// TOURIST DASHBOARD
+// =====================================
+
+function renderUserDashboard() {
+
+    if (!ME || ME.role !== 'user') {
+        go('home');
+        return;
+    }
+
+    const welcome = $('#userWelcome');
+
+    if (welcome) {
+        welcome.textContent = ME.name || 'Tourist';
+    }
+}
+
+HOOKS.userdash = renderUserDashboard;
 
 // =====================================
 // LOGIN / REGISTER FORM
@@ -139,35 +160,34 @@ async function submitAuth(e, mode) {
         return;
     }
 
-    // Store logged-in user details
+    // Store logged-in user details.
     ME = r.data.user;
 
     // =================================
     // ADMIN DASHBOARD REDIRECTION
     // =================================
 
-    if (mode === 'login' && ME.role === 'admin') {
-
+    if (ME.role === 'admin') {
         window.location.href = '/admin';
-
         return;
     }
 
     // =================================
-    // NORMAL TOURIST LOGIN
+    // TOURIST LOGIN / REGISTRATION
     // =================================
 
     await Store.sync();
-
     await Store.refresh();
 
     updateAcct();
+    buildNav();
 
     $('#dlg').close();
 
     toast('✓ ' + ME.name);
 
-    rerender();
+    // Open Tourist Dashboard.
+    go('userdash');
 }
 
 // =====================================
@@ -187,10 +207,12 @@ async function doLogout() {
     };
 
     updateAcct();
+    buildNav();
 
     $('#dlg').close();
 
-    rerender();
+    // Return to public Home.
+    go('home');
 }
 
 // =====================================
