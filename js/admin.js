@@ -110,7 +110,6 @@ async function checkAdmin() {
 
         await loadDestinations();
 
-        // Open the requested admin section.
         const requestedPage =
             location.hash === "#forecast"
                 ? "forecast"
@@ -154,7 +153,6 @@ function showAdminPage(page) {
         );
     });
 
-    // Keep the selected section in the URL.
     const newHash = page === "forecast" ? "#forecast" : "";
 
     if (location.hash !== newHash) {
@@ -169,9 +167,9 @@ function showAdminPage(page) {
         loadDashboard();
     }
 
-    if (page === "forecast") {
-        loadForecast();
-    }
+    // IMPORTANT:
+    // Opening the forecast page does NOT generate predictions.
+    // Admin must click Generate Forecast.
 }
 
 
@@ -214,7 +212,6 @@ async function loadDashboard() {
             apiRequest("/api/dashboard?destination=all&months=12")
         ]);
 
-        // Ignore an older request if a newer one was started.
         if (requestId !== dashboardRequest) return;
 
         $("#totalUsers").textContent =
@@ -415,7 +412,32 @@ function showForecastError(message) {
 
 
 /* =========================================================
+   RESET FORECAST VIEW
+   Used when destination or duration changes.
+   Does NOT call the prediction API.
+========================================================= */
+
+function resetForecastView() {
+    // Cancel any previous forecast request.
+    forecastRequest++;
+
+    clearForecastChart();
+
+    $("#forecastNote").textContent =
+        "Destination and forecast period selected. Click Generate Forecast to view predictions.";
+
+    $("#forecastStats").innerHTML = "";
+
+    $("#forecastTable").innerHTML = "";
+
+    $("#forecastAccuracy").textContent =
+        "Forecast accuracy information will appear after generating the forecast.";
+}
+
+
+/* =========================================================
    LOAD FORECAST DATA
+   Runs ONLY when Generate Forecast is clicked.
 ========================================================= */
 
 async function loadForecast() {
@@ -424,13 +446,18 @@ async function loadForecast() {
     const destination = $("#forecastDestination").value;
     const months = Number($("#forecastMonths").value);
 
+    const button = $("#forecastRefresh");
+
+    button.disabled = true;
+    button.textContent = "Generating...";
+
     $("#forecastNote").textContent =
         "Generating tourism demand forecast...";
 
     $("#forecastStats").innerHTML = "";
     $("#forecastTable").innerHTML = "";
 
-    $("#forecastAccuracy").innerHTML =
+    $("#forecastAccuracy").textContent =
         "Loading model accuracy...";
 
     clearForecastChart();
@@ -462,6 +489,12 @@ async function loadForecast() {
         if (requestId !== forecastRequest) return;
 
         showForecastError(error.message);
+
+    } finally {
+        if (requestId === forecastRequest) {
+            button.disabled = false;
+            button.textContent = "Generate Forecast";
+        }
     }
 }
 
@@ -857,27 +890,32 @@ $("#refreshBtn").addEventListener("click", () => {
     )?.dataset.page;
 
     if (activePage === "forecast") {
-        loadForecast();
+        // Do not generate a new forecast from Refresh Data.
+        resetForecastView();
     } else {
         loadDashboard();
     }
 });
 
 
-// Forecast controls.
+// Generate forecast ONLY when the button is clicked.
 $("#forecastRefresh").addEventListener(
     "click",
     loadForecast
 );
 
+
+// Changing destination does NOT generate predictions.
 $("#forecastDestination").addEventListener(
     "change",
-    loadForecast
+    resetForecastView
 );
 
+
+// Changing forecast period does NOT generate predictions.
 $("#forecastMonths").addEventListener(
     "change",
-    loadForecast
+    resetForecastView
 );
 
 
