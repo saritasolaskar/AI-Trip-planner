@@ -70,6 +70,25 @@ CREATE TABLE IF NOT EXISTS live_crowd(
     measured_at TEXT NOT NULL
 );
 
+
+
+CREATE TABLE IF NOT EXISTS hidden_gems(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    place_name TEXT NOT NULL,
+    address TEXT NOT NULL,
+    map_link TEXT,
+    category TEXT NOT NULL,
+    description TEXT NOT NULL,
+    why_visit TEXT NOT NULL,
+    photos TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_hidden_gems_created
+ON hidden_gems(created_at);
+
+
 CREATE INDEX IF NOT EXISTS idx_live_place
 ON live_crowd(place_key, measured_at);
 
